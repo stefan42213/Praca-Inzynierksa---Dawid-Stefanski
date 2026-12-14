@@ -1,0 +1,153 @@
+rodzaj,wariant,nagroda,budzet,rok,podtyp,ocena,miara,n,minimum,Q1,mediana,Q3,maksimum
+dlugosc,15lat,prosta,0,0,krok_1000000,walidacja,zwrot całkowity [%],3,-16.26,-9.325000000000001,-2.39,4.449999999999999,11.29
+dlugosc,15lat,prosta,0,0,krok_1000000,walidacja,Sharpe,3,-1.42,-0.7825,-0.145,0.4175,0.98
+dlugosc,15lat,prosta,0,0,krok_1000000,walidacja,Sortino,3,-1.97,-1.0915,-0.213,0.6345,1.482
+dlugosc,15lat,prosta,0,0,krok_1000000,walidacja,maks. obsunięcie [%],3,-19.04,-17.89,-16.74,-13.264999999999999,-9.79
+dlugosc,15lat,prosta,0,0,krok_1000000,walidacja,Calmar,3,-0.854,-0.49849999999999994,-0.143,0.506,1.155
+dlugosc,15lat,prosta,0,0,krok_1000000,walidacja,liczba transakcji,3,97.0,97.5,98.0,99.0,100.0
+dlugosc,15lat,prosta,0,0,krok_1000000,walidacja,oczekiwana wartość [R],3,-0.1741,-0.09545,-0.0168,0.05055,0.1179
+dlugosc,15lat,prosta,0,0,krok_1000000,walidacja,czas w rynku [%],3,89.27,90.15,91.03,92.245,93.46
+dlugosc,15lat,prosta,0,0,krok_300000,walidacja,zwrot całkowity [%],3,-7.45,-0.7699999999999996,5.91,13.44,20.97
+dlugosc,15lat,prosta,0,0,krok_300000,walidacja,Sharpe,3,-0.592,-0.01649999999999996,0.559,1.109,1.659
+dlugosc,15lat,prosta,0,0,krok_300000,walidacja,Sortino,3,-0.841,-0.02399999999999991,0.793,1.6860000000000002,2.579
+dlugosc,15lat,prosta,0,0,krok_300000,walidacja,maks. obsunięcie [%],3,-13.28,-10.695,-8.11,-8.059999999999999,-8.01
+dlugosc,15lat,prosta,0,0,krok_300000,walidacja,Calmar,3,-0.562,0.08399999999999996,0.73,1.676,2.622
+dlugosc,15lat,prosta,0,0,krok_300000,walidacja,liczba transakcji,3,92.0,95.5,99.0,101.5,104.0
+dlugosc,15lat,prosta,0,0,krok_300000,walidacja,oczekiwana wartość [R],3,-0.0672,0.0014000000000000123,0.07,0.1351,0.2002
+dlugosc,15lat,prosta,0,0,krok_300000,walidacja,czas w rynku [%],3,91.65,91.95,92.25,92.89,93.53
+dlugosc,15lat,prosta,0,0,krok_3000000,walidacja,zwrot całkowity [%],3,-4.77,-2.59,-0.41,0.9949999999999999,2.4
+dlugosc,15lat,prosta,0,0,krok_3000000,walidacja,Sharpe,3,-0.342,-0.15700000000000003,0.028,0.14600000000000002,0.264
+dlugosc,15lat,prosta,0,0,krok_3000000,walidacja,Sortino,3,-0.454,-0.207,0.04,0.21,0.38
+dlugosc,15lat,prosta,0,0,krok_3000000,walidacja,maks. obsunięcie [%],3,-18.84,-14.825,-10.81,-9.745000000000001,-8.68
+dlugosc,15lat,prosta,0,0,krok_3000000,walidacja,Calmar,3,-0.442,-0.23199999999999998,-0.022,0.127,0.276
+dlugosc,15lat,prosta,0,0,krok_3000000,walidacja,liczba transakcji,3,95.0,97.5,100.0,101.5,103.0
+dlugosc,15lat,prosta,0,0,krok_3000000,walidacja,oczekiwana wartość [R],3,-0.0416,-0.01905,0.0035,0.01795,0.0324
+dlugosc,15lat,prosta,0,0,krok_3000000,walidacja,czas w rynku [%],3,92.01,92.215,92.42,93.41,94.4
+finalny,15lat,prosta,1000000,0,.,walidacja,zwrot całkowity [%],10,6.41,28.490000000000002,37.245000000000005,40.65,47.42
+finalny,15lat,prosta,1000000,0,.,walidacja,Sharpe,10,0.573,2.245,2.8804999999999996,3.0125,3.323
+finalny,15lat,prosta,1000000,0,.,walidacja,Sortino,10,0.832,3.50625,4.6685,4.885,5.484
+finalny,15lat,prosta,1000000,0,.,walidacja,maks. obsunięcie [%],10,-10.46,-8.21,-6.220000000000001,-5.0600000000000005,-4.21
+finalny,15lat,prosta,1000000,0,.,walidacja,Calmar,10,0.742,3.15925,6.439,8.472750000000001,8.823
+finalny,15lat,prosta,1000000,0,.,walidacja,liczba transakcji,10,86.0,91.25,93.5,95.75,105.0
+finalny,15lat,prosta,1000000,0,.,walidacja,oczekiwana wartość [R],10,0.0668,0.2824,0.355,0.37065000000000003,0.435
+finalny,15lat,prosta,1000000,0,.,walidacja,czas w rynku [%],10,90.66,92.0325,93.08500000000001,94.10499999999999,94.97
+finalny,15lat,prosta,1000000,0,ostatni,walidacja,zwrot całkowity [%],10,-25.38,-12.7925,7.525,12.145,41.25
+finalny,15lat,prosta,1000000,0,ostatni,walidacja,Sharpe,10,-2.34,-1.1012499999999998,0.6910000000000001,1.04975,3.045
+finalny,15lat,prosta,1000000,0,ostatni,walidacja,Sortino,10,-3.048,-1.53075,0.991,1.54425,4.897
+finalny,15lat,prosta,1000000,0,ostatni,walidacja,maks. obsunięcie [%],10,-28.25,-18.465,-10.495000000000001,-8.2825,-7.34
+finalny,15lat,prosta,1000000,0,ostatni,walidacja,Calmar,10,-0.915,-0.67625,0.802,1.1925000000000001,5.624
+finalny,15lat,prosta,1000000,0,ostatni,walidacja,liczba transakcji,10,88.0,95.0,97.0,99.5,107.0
+finalny,15lat,prosta,1000000,0,ostatni,walidacja,oczekiwana wartość [R],10,-0.2698,-0.134775,0.08655,0.125925,0.3719
+finalny,15lat,prosta,1000000,0,ostatni,walidacja,czas w rynku [%],10,89.27,91.535,92.215,93.0425,93.46
+finalny,15lat,sharpe,1000000,0,.,walidacja,zwrot całkowity [%],10,12.55,29.5475,35.605,44.3425,48.77
+finalny,15lat,sharpe,1000000,0,.,walidacja,Sharpe,10,1.074,2.2232499999999997,2.7424999999999997,3.18675,3.45
+finalny,15lat,sharpe,1000000,0,.,walidacja,Sortino,10,1.563,3.5300000000000002,4.328,5.202500000000001,5.546
+finalny,15lat,sharpe,1000000,0,.,walidacja,maks. obsunięcie [%],10,-9.36,-6.5775,-5.855,-5.02,-4.2
+finalny,15lat,sharpe,1000000,0,.,walidacja,Calmar,10,1.34,4.12,6.516,8.33775,10.703
+finalny,15lat,sharpe,1000000,0,.,walidacja,liczba transakcji,10,86.0,93.25,96.0,103.75,106.0
+finalny,15lat,sharpe,1000000,0,.,walidacja,oczekiwana wartość [R],10,0.1421,0.25572500000000004,0.3206,0.402875,0.4402
+finalny,15lat,sharpe,1000000,0,.,walidacja,czas w rynku [%],10,87.26,91.78,93.595,94.3425,96.44
+finalny,15lat,sharpe,1000000,0,ostatni,walidacja,zwrot całkowity [%],10,-14.01,1.8375,11.665,22.99,40.73
+finalny,15lat,sharpe,1000000,0,ostatni,walidacja,Sharpe,10,-1.305,0.2055,0.9575,1.7745000000000002,3.049
+finalny,15lat,sharpe,1000000,0,ostatni,walidacja,Sortino,10,-1.699,0.2915,1.3955000000000002,2.7455000000000003,4.95
+finalny,15lat,sharpe,1000000,0,ostatni,walidacja,maks. obsunięcie [%],10,-17.85,-10.49,-9.035,-7.4675,-4.92
+finalny,15lat,sharpe,1000000,0,ostatni,walidacja,Calmar,10,-0.785,0.19799999999999995,1.3165,2.6975,8.282
+finalny,15lat,sharpe,1000000,0,ostatni,walidacja,liczba transakcji,10,79.0,92.25,101.0,104.75,110.0
+finalny,15lat,sharpe,1000000,0,ostatni,walidacja,oczekiwana wartość [R],10,-0.1301,0.023825,0.1114,0.220525,0.3838
+finalny,15lat,sharpe,1000000,0,ostatni,walidacja,czas w rynku [%],10,89.9,93.10499999999999,93.47,94.1725,96.23
+historia,15lat,prosta,300000,0,.,walidacja,zwrot całkowity [%],5,-7.45,5.91,13.43,20.97,33.64
+historia,15lat,prosta,300000,0,.,walidacja,Sharpe,5,-0.592,0.559,1.188,1.659,2.448
+historia,15lat,prosta,300000,0,.,walidacja,Sortino,5,-0.841,0.793,1.817,2.579,3.779
+historia,15lat,prosta,300000,0,.,walidacja,maks. obsunięcie [%],5,-13.28,-8.11,-8.01,-6.26,-5.77
+historia,15lat,prosta,300000,0,.,walidacja,Calmar,5,-0.562,0.73,2.147,2.622,5.835
+historia,15lat,prosta,300000,0,.,walidacja,liczba transakcji,5,90.0,92.0,96.0,99.0,104.0
+historia,15lat,prosta,300000,0,.,walidacja,oczekiwana wartość [R],5,-0.0672,0.07,0.1478,0.2002,0.3102
+historia,15lat,prosta,300000,0,.,walidacja,czas w rynku [%],5,91.65,92.25,93.0,93.53,94.89
+historia,5lat,prosta,300000,0,.,walidacja,zwrot całkowity [%],5,-0.11,22.77,27.96,30.19,41.22
+historia,5lat,prosta,300000,0,.,walidacja,Sharpe,5,0.048,1.795,2.146,2.356,3.006
+historia,5lat,prosta,300000,0,.,walidacja,Sortino,5,0.066,2.681,3.275,3.688,4.809
+historia,5lat,prosta,300000,0,.,walidacja,maks. obsunięcie [%],5,-11.83,-10.43,-7.68,-6.22,-5.48
+historia,5lat,prosta,300000,0,.,walidacja,Calmar,5,-0.009,2.964,3.957,4.856,5.102
+historia,5lat,prosta,300000,0,.,walidacja,liczba transakcji,5,88.0,88.0,91.0,93.0,97.0
+historia,5lat,prosta,300000,0,.,walidacja,oczekiwana wartość [R],5,0.0062,0.2194,0.2732,0.298,0.4006
+historia,5lat,prosta,300000,0,.,walidacja,czas w rynku [%],5,92.75,94.09,94.34,94.88,95.31
+kroczace,15lat,prosta,300000,2019,.,test_okna,zwrot całkowity [%],3,-15.34,-9.555,-3.77,6.220000000000001,16.21
+kroczace,15lat,prosta,300000,2019,.,test_okna,Sharpe,3,-1.344,-0.8085000000000001,-0.273,0.5534999999999999,1.38
+kroczace,15lat,prosta,300000,2019,.,test_okna,Sortino,3,-1.812,-1.1015000000000001,-0.391,0.8545,2.1
+kroczace,15lat,prosta,300000,2019,.,test_okna,maks. obsunięcie [%],3,-23.35,-18.82,-14.29,-13.665,-13.04
+kroczace,15lat,prosta,300000,2019,.,test_okna,Calmar,3,-0.657,-0.4605,-0.264,0.49,1.244
+kroczace,15lat,prosta,300000,2019,.,test_okna,liczba transakcji,3,90.0,92.5,95.0,99.0,103.0
+kroczace,15lat,prosta,300000,2019,.,test_okna,oczekiwana wartość [R],3,-0.1683,-0.10185000000000001,-0.0354,0.059099999999999986,0.1536
+kroczace,15lat,prosta,300000,2019,.,test_okna,czas w rynku [%],3,89.01,89.815,90.62,90.80000000000001,90.98
+kroczace,15lat,prosta,300000,2020,.,test_okna,zwrot całkowity [%],3,-19.12,-13.5,-7.88,-7.1899999999999995,-6.5
+kroczace,15lat,prosta,300000,2020,.,test_okna,Sharpe,3,-1.752,-1.214,-0.676,-0.6315,-0.587
+kroczace,15lat,prosta,300000,2020,.,test_okna,Sortino,3,-2.343,-1.6535,-0.964,-0.9025,-0.841
+kroczace,15lat,prosta,300000,2020,.,test_okna,maks. obsunięcie [%],3,-21.72,-18.384999999999998,-15.05,-14.335,-13.62
+kroczace,15lat,prosta,300000,2020,.,test_okna,Calmar,3,-0.878,-0.7005,-0.523,-0.4995,-0.476
+kroczace,15lat,prosta,300000,2020,.,test_okna,liczba transakcji,3,73.0,78.0,83.0,90.0,97.0
+kroczace,15lat,prosta,300000,2020,.,test_okna,oczekiwana wartość [R],3,-0.2118,-0.15175,-0.0917,-0.0883,-0.0849
+kroczace,15lat,prosta,300000,2020,.,test_okna,czas w rynku [%],3,92.43,92.72,93.01,94.685,96.36
+kroczace,15lat,prosta,300000,2021,.,test_okna,zwrot całkowity [%],3,-17.37,-13.420000000000002,-9.47,-8.8,-8.13
+kroczace,15lat,prosta,300000,2021,.,test_okna,Sharpe,3,-1.723,-1.3195000000000001,-0.916,-0.827,-0.738
+kroczace,15lat,prosta,300000,2021,.,test_okna,Sortino,3,-2.251,-1.74,-1.229,-1.1045,-0.98
+kroczace,15lat,prosta,300000,2021,.,test_okna,maks. obsunięcie [%],3,-18.86,-17.11,-15.36,-15.239999999999998,-15.12
+kroczace,15lat,prosta,300000,2021,.,test_okna,Calmar,3,-0.926,-0.778,-0.63,-0.581,-0.532
+kroczace,15lat,prosta,300000,2021,.,test_okna,liczba transakcji,3,74.0,77.0,80.0,86.5,93.0
+kroczace,15lat,prosta,300000,2021,.,test_okna,oczekiwana wartość [R],3,-0.1982,-0.1628,-0.1274,-0.1131,-0.0988
+kroczace,15lat,prosta,300000,2021,.,test_okna,czas w rynku [%],3,92.79,93.17,93.55,94.295,95.04
+kroczace,15lat,prosta,300000,2022,.,test_okna,zwrot całkowity [%],3,-0.15,0.66,1.47,1.705,1.94
+kroczace,15lat,prosta,300000,2022,.,test_okna,Sharpe,3,0.044,0.11449999999999999,0.185,0.2015,0.218
+kroczace,15lat,prosta,300000,2022,.,test_okna,Sortino,3,0.064,0.1675,0.271,0.2935,0.316
+kroczace,15lat,prosta,300000,2022,.,test_okna,maks. obsunięcie [%],3,-14.15,-12.775,-11.4,-10.030000000000001,-8.66
+kroczace,15lat,prosta,300000,2022,.,test_okna,Calmar,3,-0.011,0.08,0.171,0.171,0.171
+kroczace,15lat,prosta,300000,2022,.,test_okna,liczba transakcji,3,86.0,86.5,87.0,88.0,89.0
+kroczace,15lat,prosta,300000,2022,.,test_okna,oczekiwana wartość [R],3,0.0057,0.015050000000000001,0.0244,0.0267,0.029
+kroczace,15lat,prosta,300000,2022,.,test_okna,czas w rynku [%],3,89.56,91.46000000000001,93.36,93.455,93.55
+kroczace,15lat,prosta,300000,2023,.,test_okna,zwrot całkowity [%],3,-7.7,-4.359999999999999,-1.02,7.0649999999999995,15.15
+kroczace,15lat,prosta,300000,2023,.,test_okna,Sharpe,3,-0.64,-0.3335,-0.027,0.6040000000000001,1.235
+kroczace,15lat,prosta,300000,2023,.,test_okna,Sortino,3,-0.874,-0.45749999999999996,-0.041,0.8955000000000001,1.832
+kroczace,15lat,prosta,300000,2023,.,test_okna,maks. obsunięcie [%],3,-19.46,-17.595,-15.73,-12.0,-8.27
+kroczace,15lat,prosta,300000,2023,.,test_okna,Calmar,3,-0.399,-0.232,-0.065,0.893,1.851
+kroczace,15lat,prosta,300000,2023,.,test_okna,liczba transakcji,3,98.0,99.5,101.0,103.5,106.0
+kroczace,15lat,prosta,300000,2023,.,test_okna,oczekiwana wartość [R],3,-0.0682,-0.0355,-0.0028,0.0745,0.1518
+kroczace,15lat,prosta,300000,2023,.,test_okna,czas w rynku [%],3,84.28,87.53,90.78,91.375,91.97
+kroczace,15lat,prosta,300000,2024,.,test_okna,zwrot całkowity [%],3,-18.13,-12.454999999999998,-6.78,4.390000000000001,15.56
+kroczace,15lat,prosta,300000,2024,.,test_okna,Sharpe,3,-1.507,-1.01,-0.513,0.36749999999999994,1.248
+kroczace,15lat,prosta,300000,2024,.,test_okna,Sortino,3,-1.948,-1.3275000000000001,-0.707,0.601,1.909
+kroczace,15lat,prosta,300000,2024,.,test_okna,maks. obsunięcie [%],3,-25.12,-19.51,-13.9,-11.645,-9.39
+kroczace,15lat,prosta,300000,2024,.,test_okna,Calmar,3,-0.721,-0.6034999999999999,-0.486,0.5840000000000001,1.654
+kroczace,15lat,prosta,300000,2024,.,test_okna,liczba transakcji,3,96.0,98.0,100.0,105.0,110.0
+kroczace,15lat,prosta,300000,2024,.,test_okna,oczekiwana wartość [R],3,-0.1749,-0.1189,-0.0629,0.047750000000000015,0.1584
+kroczace,15lat,prosta,300000,2024,.,test_okna,czas w rynku [%],3,90.02,90.25,90.48,91.67500000000001,92.87
+kroczace,15lat,prosta,300000,2025,.,test_okna,zwrot całkowity [%],3,-7.45,-0.7699999999999996,5.91,13.44,20.97
+kroczace,15lat,prosta,300000,2025,.,test_okna,Sharpe,3,-0.592,-0.01649999999999996,0.559,1.109,1.659
+kroczace,15lat,prosta,300000,2025,.,test_okna,Sortino,3,-0.841,-0.02399999999999991,0.793,1.6860000000000002,2.579
+kroczace,15lat,prosta,300000,2025,.,test_okna,maks. obsunięcie [%],3,-13.28,-10.695,-8.11,-8.059999999999999,-8.01
+kroczace,15lat,prosta,300000,2025,.,test_okna,Calmar,3,-0.562,0.08399999999999996,0.73,1.676,2.622
+kroczace,15lat,prosta,300000,2025,.,test_okna,liczba transakcji,3,92.0,95.5,99.0,101.5,104.0
+kroczace,15lat,prosta,300000,2025,.,test_okna,oczekiwana wartość [R],3,-0.0672,0.0014000000000000123,0.07,0.1351,0.2002
+kroczace,15lat,prosta,300000,2025,.,test_okna,czas w rynku [%],3,91.65,91.95,92.25,92.89,93.53
+kroczace,15lat,prosta,300000,2026,.,test_okna,zwrot całkowity [%],3,-1.3,-0.49500000000000005,0.31,1.615,2.92
+kroczace,15lat,prosta,300000,2026,.,test_okna,Sharpe,3,-0.114,-0.009000000000000008,0.096,0.25,0.404
+kroczace,15lat,prosta,300000,2026,.,test_okna,Sortino,3,-0.164,-0.013000000000000012,0.138,0.3655,0.593
+kroczace,15lat,prosta,300000,2026,.,test_okna,maks. obsunięcie [%],3,-14.87,-13.085,-11.3,-10.16,-9.02
+kroczace,15lat,prosta,300000,2026,.,test_okna,Calmar,3,-0.131,-0.04,0.051,0.221,0.391
+kroczace,15lat,prosta,300000,2026,.,test_okna,liczba transakcji,3,43.0,47.5,52.0,57.0,62.0
+kroczace,15lat,prosta,300000,2026,.,test_okna,oczekiwana wartość [R],3,-0.0179,-0.0016999999999999984,0.0145,0.0343,0.0541
+kroczace,15lat,prosta,300000,2026,.,test_okna,czas w rynku [%],3,89.61,90.08,90.55,91.175,91.8
+wielo,15lat,prosta,1000000,0,.,walidacja,zwrot całkowity [%],5,9.9,16.15,28.58,44.49,48.67
+wielo,15lat,prosta,1000000,0,.,walidacja,Sharpe,5,0.868,1.3,2.063,3.136,3.492
+wielo,15lat,prosta,1000000,0,.,walidacja,Sortino,5,1.277,1.903,3.166,5.083,5.719
+wielo,15lat,prosta,1000000,0,.,walidacja,maks. obsunięcie [%],5,-9.57,-8.21,-7.39,-5.5,-4.45
+wielo,15lat,prosta,1000000,0,.,walidacja,Calmar,5,1.208,1.69,3.872,8.098,10.939
+wielo,15lat,prosta,1000000,0,.,walidacja,liczba transakcji,5,88.0,93.0,98.0,100.0,103.0
+wielo,15lat,prosta,1000000,0,.,walidacja,oczekiwana wartość [R],5,0.115,0.1532,0.2594,0.3839,0.4349
+wielo,15lat,prosta,1000000,0,.,walidacja,czas w rynku [%],5,90.42,91.8,91.99,92.03,92.57
+wielo,15lat,prosta,3000000,0,.,walidacja,zwrot całkowity [%],5,9.4,16.15,21.22,44.49,48.67
+wielo,15lat,prosta,3000000,0,.,walidacja,Sharpe,5,0.877,1.3,1.741,3.136,3.492
+wielo,15lat,prosta,3000000,0,.,walidacja,Sortino,5,1.298,1.903,2.662,5.083,5.719
+wielo,15lat,prosta,3000000,0,.,walidacja,maks. obsunięcie [%],5,-9.57,-7.01,-5.69,-5.5,-4.45
+wielo,15lat,prosta,3000000,0,.,walidacja,Calmar,5,1.654,1.69,3.03,8.098,10.939
+wielo,15lat,prosta,3000000,0,.,walidacja,liczba transakcji,5,93.0,98.0,99.0,101.0,103.0
+wielo,15lat,prosta,3000000,0,.,walidacja,oczekiwana wartość [R],5,0.0984,0.1532,0.1985,0.3839,0.4349
+wielo,15lat,prosta,3000000,0,.,walidacja,czas w rynku [%],5,91.8,91.99,92.57,93.88,94.0

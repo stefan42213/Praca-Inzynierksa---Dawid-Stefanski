@@ -1,0 +1,4 @@
+ziarno,kapitał początkowy [USD],kapitał końcowy [USD],zwrot całkowity [%],CAGR [%],Sharpe,Sortino,maks. obsunięcie [%],najdłuższe obsunięcie [dni],Calmar,liczba transakcji
+0,10000.0,9397.62,-6.02,-0.81,-0.013,-0.019,-42.96,2735.0,-0.019,0.0
+1,10000.0,6781.93,-32.18,-4.94,-0.378,-0.535,-44.87,2427.0,-0.11,0.0
+2,10000.0,8233.79,-17.66,-2.5,-0.159,-0.223,-35.0,2680.0,-0.071,0.0

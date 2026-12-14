@@ -1,0 +1,583 @@
+<meta charset="utf-8">
+<title>Złoto w czterech interwałach</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Układ: narzędzie z zakładkami - Rynek (stan i wykres), Symulacja (odtwarzanie świec i wejść bota), Transakcje, Jak czytać. */
+:root {
+  --bg: #f5f5f2; --surface: #ffffff; --fg: #1b1d20; --muted: #5f656d; --line: #e1e1db;
+  --accent: #a87412; --bull: #2e7d32; --bear: #c62828; --neutral: #969ba2;
+  --sma20: #1f5fbf; --sma200: #c26a0a;
+  --bull-tlo: #2e7d3214; --bear-tlo: #c628281a; --neutral-tlo: #969ba21a;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111214; --surface: #1a1c1f; --fg: #e8e9eb; --muted: #9ca2a9; --line: #2c2f33;
+  --accent: #d9a841; --bull: #55b35a; --bear: #ef5f5c; --neutral: #6f757c;
+  --sma20: #6aa3ff; --sma200: #f0a24a;
+  --bull-tlo: #55b35a1f; --bear-tlo: #ef5f5c24; --neutral-tlo: #6f757c26; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111214; --surface: #1a1c1f; --fg: #e8e9eb; --muted: #9ca2a9; --line: #2c2f33;
+  --accent: #d9a841; --bull: #55b35a; --bear: #ef5f5c; --neutral: #6f757c;
+  --sma20: #6aa3ff; --sma200: #f0a24a;
+  --bull-tlo: #55b35a1f; --bear-tlo: #ef5f5c24; --neutral-tlo: #6f757c26; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 14px; line-height: 1.5; }
+[hidden] { display: none !important; }
+.strona { max-width: 1180px; margin: 0 auto; padding-block: 22px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+h1 { font-weight: 600; font-size: 1.7rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-weight: 600; font-size: 1.05rem; margin: 0; }
+.wstep { color: var(--muted); margin: 4px 0 0; }
+.naglowek { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: start; justify-content: space-between; }
+.naglowek > div { min-width: 0; }
+.cena { display: grid; gap: 1px; justify-items: end; text-align: right; }
+.cena .symbol { font-size: 12px; color: var(--muted); letter-spacing: 0.06em; }
+.cena .wartosc { font-family: var(--f-mono); font-size: 1.9rem; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.cena .zmiana, .cena .czas { font-size: 12.5px; }
+.cena .czas { color: var(--muted); }
+.motyw { font: 500 12px var(--f-body); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 5px; padding: 3px 10px; cursor: pointer; margin-top: 6px; }
+.motyw:hover { color: var(--fg); }
+.zakladki { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.zakladki button { font: 500 14px var(--f-body); color: var(--muted); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+.zakladki button:hover { color: var(--fg); }
+.zakladki button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.widok { display: grid; gap: 14px; min-width: 0; }
+.werdykt { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; border-radius: 6px; background: var(--neutral-tlo); border: 1px solid var(--line); }
+.werdykt[data-stan="1"] { background: var(--bull-tlo); border-color: var(--bull); }
+.werdykt[data-stan="-1"] { background: var(--bear-tlo); border-color: var(--bear); }
+.werdykt strong { font-weight: 600; font-size: 1rem; }
+.werdykt span { color: var(--muted); font-size: 13px; }
+.kafelki { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kafelek { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 11px 13px; display: grid; gap: 6px; cursor: pointer; }
+.kafelek:hover { border-color: var(--muted); }
+.kafelek[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.kafelek .gora { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.kafelek .nazwa { font-family: var(--f-mono); font-weight: 500; font-size: 15px; }
+.pigulka { font-size: 12px; font-weight: 500; padding: 1px 9px; border-radius: 999px; background: var(--neutral-tlo); color: var(--muted); white-space: nowrap; }
+.pigulka[data-stan="1"] { background: var(--bull-tlo); color: var(--bull); }
+.pigulka[data-stan="-1"] { background: var(--bear-tlo); color: var(--bear); }
+.kafelek dl, .stan-symulacji dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; }
+.kafelek dt, .stan-symulacji dt { color: var(--muted); }
+.kafelek dd, .stan-symulacji dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.plus { color: var(--bull); } .minus { color: var(--bear); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.sterowanie { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.segment { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.segment button { font: 500 13px var(--f-mono); padding: 6px 14px; background: transparent; color: var(--fg); border: 0; cursor: pointer; }
+.segment button + button { border-left: 1px solid var(--line); }
+.segment button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.przelaczniki { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.przelaczniki label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font-size: 13px; }
+.znak { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+label.pole { display: inline-flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+select { font: 500 13px var(--f-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px; }
+.przycisk { font: 600 13px var(--f-body); border-radius: 5px; padding: 7px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--fg); align-self: end; }
+.przycisk.glowny { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 110px; }
+.przycisk:hover { filter: brightness(1.05); }
+button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legenda { font-family: var(--f-mono); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px; min-height: 18px; font-variant-numeric: tabular-nums; }
+.legenda b { color: var(--fg); font-weight: 500; }
+#wykres, #sym-wykres { height: 440px; } #macd, #sym-macd { height: 140px; }
+.podpis { font-size: 12px; color: var(--muted); }
+.symulacja-uklad { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+.stan-symulacji { display: grid; gap: 12px; }
+.stan-symulacji .pozycja { font-size: 13px; padding: 8px 10px; border-radius: 5px; background: var(--neutral-tlo); }
+.stan-symulacji .pozycja[data-k="1"] { background: var(--bull-tlo); }
+.stan-symulacji .pozycja[data-k="-1"] { background: var(--bear-tlo); }
+.dziennik { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 330px; overflow-y: auto; font-size: 12.5px; }
+.dziennik li { border-top: 1px solid var(--line); padding-top: 6px; }
+.dziennik time { display: block; font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); }
+.tabela-zawijaj { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--line); padding: 6px 8px; white-space: nowrap; }
+td { padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; font-family: var(--f-mono); font-size: 12px; }
+tbody tr { cursor: pointer; } tbody tr:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.opis { max-width: 70ch; display: grid; gap: 14px; }
+.opis p, .opis ul { margin: 0; }
+.opis ul { padding-left: 18px; display: grid; gap: 4px; }
+@media (max-width: 900px) { .kafelki { grid-template-columns: repeat(2, minmax(0, 1fr)); } .symulacja-uklad { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { #wykres, #sym-wykres { height: 330px; } #macd, #sym-macd { height: 110px; } h1 { font-size: 1.4rem; } .cena { justify-items: start; text-align: left; } }
+@media (max-width: 420px) { .kafelki { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<div class="strona">
+  <header class="naglowek">
+    <div>
+      <h1>Złoto w czterech interwałach</h1>
+      <p class="wstep">Notowania XAU/USD z Dukascopy. Czas polski.</p>
+    </div>
+    <div class="cena" id="cena" aria-live="polite"></div>
+  </header>
+
+  <nav class="zakladki" role="tablist" aria-label="Widoki">
+    <button type="button" role="tab" id="zakladka-rynek" data-widok="rynek">Rynek</button>
+    <button type="button" role="tab" id="zakladka-symulacja" data-widok="symulacja">Symulacja</button>
+    <button type="button" role="tab" id="zakladka-transakcje" data-widok="transakcje">Transakcje</button>
+    <button type="button" role="tab" id="zakladka-opis" data-widok="opis">Jak czytać</button>
+  </nav>
+
+  <section class="widok" id="widok-rynek" role="tabpanel" aria-labelledby="zakladka-rynek">
+    <div class="werdykt" id="werdykt" aria-live="polite"></div>
+    <div class="kafelki" id="kafelki" role="group" aria-label="Stan interwałów"></div>
+    <div class="panel">
+      <div class="sterowanie">
+        <div class="segment" role="group" aria-label="Interwał" id="interwaly"></div>
+        <div class="przelaczniki" id="przelaczniki"></div>
+      </div>
+      <div class="legenda" id="legenda"></div>
+      <div id="wykres"></div>
+      <div class="podpis">MACD: linia, linia sygnału i histogram</div>
+      <div id="macd"></div>
+    </div>
+  </section>
+
+  <section class="widok" id="widok-symulacja" role="tabpanel" aria-labelledby="zakladka-symulacja" hidden>
+    <p class="wstep">Świece godzinowe pojawiają się jedna po drugiej, a na wykresie widać, kiedy bot otwierał i zamykał pozycje. To odtworzenie transakcji z badania, nie handel na żywo.</p>
+    <div class="panel">
+      <div class="sterowanie">
+        <label class="pole">Bot<select id="sym-bot"></select></label>
+        <label class="pole">Okres<select id="sym-okres"></select></label>
+        <label class="pole">Tempo<select id="sym-tempo">
+          <option value="1">1 świeca na sekundę</option>
+          <option value="5">5 świec na sekundę</option>
+          <option value="20">20 świec na sekundę</option>
+          <option value="100">100 świec na sekundę</option>
+        </select></label>
+        <button type="button" class="przycisk glowny" id="sym-start">Symuluj</button>
+        <button type="button" class="przycisk" id="sym-nastepna">Do następnej transakcji</button>
+        <button type="button" class="przycisk" id="sym-reset">Od początku</button>
+      </div>
+      <div class="symulacja-uklad">
+        <div class="panel" style="padding:0;border:0">
+          <div class="legenda" id="sym-legenda"></div>
+          <div id="sym-wykres"></div>
+          <div class="podpis">MACD na H1</div>
+          <div id="sym-macd"></div>
+        </div>
+        <aside class="stan-symulacji" aria-live="polite">
+          <dl id="sym-stan"></dl>
+          <div class="pozycja" id="sym-pozycja"></div>
+          <h2>Dziennik</h2>
+          <ol class="dziennik" id="sym-dziennik"></ol>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="widok" id="widok-transakcje" role="tabpanel" aria-labelledby="zakladka-transakcje" hidden>
+    <div class="panel">
+      <div class="sterowanie">
+        <label class="pole">Bot<select id="tab-bot"><option value="">wszystkie</option></select></label>
+        <label class="pole">Okres<select id="tab-okres"><option value="">wszystkie</option></select></label>
+        <h2 id="tytul-tabeli" style="align-self:end"></h2>
+      </div>
+      <div class="tabela-zawijaj">
+        <table>
+          <thead><tr><th>Bot</th><th>Okres</th><th>Wejście</th><th>Kierunek</th><th>Cena</th><th>Stop</th><th>Cel</th><th>Wyjście</th><th>Wynik</th></tr></thead>
+          <tbody id="lista"></tbody>
+        </table>
+      </div>
+      <p class="podpis">Kliknij wiersz, żeby zobaczyć transakcję na wykresie.</p>
+    </div>
+  </section>
+
+  <section class="widok opis" id="widok-opis" role="tabpanel" aria-labelledby="zakladka-opis" hidden>
+    <div>
+      <h2>Stan interwału</h2>
+      <ul>
+        <li><b class="plus">wzrost</b>: SMA(20) nad SMA(200) i MACD nad linią sygnału,</li>
+        <li><b class="minus">spadek</b>: SMA(20) pod SMA(200) i MACD pod linią sygnału,</li>
+        <li><b>bez kierunku</b>: średnie i MACD pokazują co innego.</li>
+      </ul>
+      <p>Kolorowy pasek pod świecami pokazuje ten stan w czasie. Trójkąty bez podpisu to przecięcia MACD z linią sygnału w kierunku średnich.</p>
+    </div>
+    <div>
+      <h2>Boty</h2>
+      <ul>
+        <li><b>A-H1</b>: kierunek z SMA(20) i SMA(200) na wykresie dziennym, wejście po przecięciu MACD na H1.</li>
+        <li><b>K-H1</b>: to samo, ale tylko gdy D1, H4, H1 i M15 pokazują ten sam kierunek.</li>
+        <li><b>N+A</b>: agent PPO, który przyjmuje albo odrzuca sygnały A-H1 (pokazany model o środkowym wyniku).</li>
+      </ul>
+      <p>Każda pozycja ma stop 4 ATR i cel 1,5 raza dalej. Ryzyko to 1% rachunku, a rachunek w każdym okresie zaczyna od 10 000 USD.</p>
+    </div>
+    <div>
+      <h2>Okresy i dane</h2>
+      <p id="uwaga-dane"></p>
+    </div>
+  </section>
+
+</div>
+
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+const DANE = /*DANE*/null;
+const INTERWALY = ["D1", "H4", "H1", "M15"];
+const KOLORY_BOTOW = { "A-H1": "--sma200", "N+A": "--bull", "K-H1": "--accent" };
+const OKRESY = { nowe: ["nowe dane 09–11.2026", [2026, 9, 1], [2026, 11, 14]],
+                 rekonstrukcja: ["rekonstrukcja 01–08.2026", [2026, 1, 1], [2026, 9, 1]],
+                 walidacja: ["walidacja 2025", [2025, 1, 1], [2026, 1, 1]] };
+const OPIS_STANU = { 1: "wzrost", "-1": "spadek", 0: "bez kierunku" };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, m = 2) => v == null ? "–" : v.toLocaleString("pl-PL", { minimumFractionDigits: m, maximumFractionDigits: m });
+const data = t => { const d = new Date(t * 1000); return d.toISOString().slice(0, 16).replace("T", " ").replace(/^(\d+)-(\d+)-(\d+)/, "$3.$2.$1"); };
+const dataKrotka = t => data(t).slice(0, 5) + data(t).slice(10);
+const sekundy = ([r, m, d]) => Date.UTC(r, m - 1, d) / 1000;
+const transakcjeSlownie = n => n === 1 ? "1 transakcja" : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? `${n} transakcje` : `${n} transakcji`;
+const znakR = r => (r > 0 ? "+" : "−") + fmt(Math.abs(r)) + "R";
+
+// --- motyw: "auto" zostawia to, co ustawiło otoczenie strony ------------------
+const MOTYWY = [null, "light", "dark"], OPIS_MOTYWU = { null: "Motyw: auto", light: "Motyw: jasny", dark: "Motyw: ciemny" };
+const motywOtoczenia = document.documentElement.getAttribute("data-theme");
+let motyw = null;
+try { motyw = localStorage.getItem("motyw"); if (!MOTYWY.includes(motyw)) motyw = null; } catch (e) { motyw = null; }
+function ustawMotyw(m, zapisz = true) {
+  motyw = m;
+  const cel = m || motywOtoczenia;
+  if (cel) document.documentElement.setAttribute("data-theme", cel); else document.documentElement.removeAttribute("data-theme");
+  if (zapisz) { try { if (m) localStorage.setItem("motyw", m); else localStorage.removeItem("motyw"); } catch (e) {} }
+  const b = document.getElementById("przycisk-motywu"); if (b) b.textContent = OPIS_MOTYWU[m];
+}
+
+// --- nagłówek, werdykt, kafelki ---------------------------------------------
+function ostatniSygnal(n) { const s = DANE.swiece[n].syg; return s.length ? s[s.length - 1] : null; }
+(function naglowek() {
+  const zm = DANE.zmiana;
+  document.getElementById("cena").innerHTML =
+    `<span class="symbol">XAU/USD</span><span class="wartosc">${fmt(DANE.cena)}</span>` +
+    `<span class="zmiana ${zm >= 0 ? "plus" : "minus"}">${zm >= 0 ? "+" : "−"}${fmt(Math.abs(zm))}% względem poprzedniego dnia</span>` +
+    `<span class="czas">ostatnia świeca: ${DANE.chwila}</span>` +
+    `<button type="button" class="motyw" id="przycisk-motywu"></button>`;
+  document.getElementById("przycisk-motywu").addEventListener("click", () => ustawMotyw(MOTYWY[(MOTYWY.indexOf(motyw) + 1) % 3]));
+  if (motyw) ustawMotyw(motyw, false); else document.getElementById("przycisk-motywu").textContent = OPIS_MOTYWU[null];
+
+  const stany = INTERWALY.map(n => DANE.stany[n].stan);
+  const pelna = stany.every(v => v === stany[0] && v !== 0);
+  const ile = v => stany.filter(s => s === v).length;
+  const w = document.getElementById("werdykt");
+  w.dataset.stan = pelna ? stany[0] : 0;
+  w.innerHTML = pelna
+    ? `<strong>Wszystkie cztery interwały: ${OPIS_STANU[stany[0]]}</strong><span>Taki układ jest warunkiem wejścia bota K-H1.</span>`
+    : `<strong>Interwały się różnią</strong><span>spadek: ${ile(-1)}, wzrost: ${ile(1)}, bez kierunku: ${ile(0)}</span>`;
+
+  const kafelki = document.getElementById("kafelki");
+  for (const n of INTERWALY) {
+    const s = DANE.stany[n], syg = ostatniSygnal(n);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "kafelek"; b.id = "kafelek-" + n; b.dataset.interwal = n;
+    const kiedy = syg ? (n === "D1" || n === "H4" ? data(syg[0]).slice(0, 5) : dataKrotka(syg[0])) : "";
+    b.innerHTML = `<span class="gora"><span class="nazwa">${n}</span><span class="pigulka" data-stan="${s.stan}">${OPIS_STANU[s.stan]}</span></span>` +
+      `<dl><dt>Średnie</dt><dd class="${s.trend > 0 ? "plus" : "minus"}">SMA20 ${s.trend > 0 ? "nad" : "pod"} SMA200</dd>` +
+      `<dt>MACD</dt><dd class="${s.ped > 0 ? "plus" : "minus"}">${s.ped > 0 ? "nad" : "pod"} linią sygnału</dd>` +
+      `<dt>Ostatni sygnał</dt><dd>${syg ? `<span class="${syg[1] > 0 ? "plus" : "minus"}">${syg[1] > 0 ? "kupno" : "sprzedaż"}</span> ${kiedy}` : "–"}</dd></dl>`;
+    b.addEventListener("click", () => wybierzInterwal(n));
+    kafelki.appendChild(b);
+  }
+  document.getElementById("uwaga-dane").textContent =
+    `Świece do ${DANE.koniec_badania} pochodzą z danych badania, późniejsze pobrano z Dukascopy przy tworzeniu strony. Cena to średnia z ofert kupna i sprzedaży, tak jak w badaniu. Okresy: walidacja 2025 (na niej wybierano modele), rekonstrukcja 01–08.2026 (oglądana wcześniej) i nowe dane 09–11.2026 (ocenione raz, po zamrożeniu procedury). Doba handlowa kończy się o 17:00 czasu nowojorskiego.`;
+})();
+
+// --- wspólne ustawienia wykresów ---------------------------------------------
+function opcjeWykresu() {
+  return {
+    autoSize: true,
+    layout: { background: { type: "solid", color: css("--surface") }, textColor: css("--muted"), fontFamily: "IBM Plex Mono, ui-monospace, monospace", fontSize: 11 },
+    grid: { vertLines: { color: css("--line") }, horzLines: { color: css("--line") } },
+    rightPriceScale: { borderColor: css("--line") },
+    timeScale: { borderColor: css("--line"), timeVisible: true, secondsVisible: false },
+    crosshair: { mode: 0 },
+    localization: { locale: "pl-PL", dateFormat: "dd.MM.yyyy", priceFormatter: p => fmt(p) },
+  };
+}
+function zestawWykresow(idCen, idMacd) {
+  const w = LightweightCharts.createChart(document.getElementById(idCen), opcjeWykresu());
+  const m = LightweightCharts.createChart(document.getElementById(idMacd), opcjeWykresu());
+  const z = {
+    w, m,
+    swiece: w.addCandlestickSeries({ borderVisible: false, priceLineVisible: true, priceLineStyle: 2 }),
+    sma20: w.addLineSeries({ lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+    sma200: w.addLineSeries({ lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+    stan: w.addHistogramSeries({ priceScaleId: "stan", priceLineVisible: false, lastValueVisible: false }),
+    hist: m.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false }),
+    macd: m.addLineSeries({ lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }),
+    sig: m.addLineSeries({ lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }),
+  };
+  w.priceScale("stan").applyOptions({ scaleMargins: { top: 0.965, bottom: 0 }, visible: false });
+  let blokada = false;
+  const sync = (a, b) => a.timeScale().subscribeVisibleLogicalRangeChange(r => { if (blokada || !r) return; blokada = true; b.timeScale().setVisibleLogicalRange(r); blokada = false; });
+  sync(w, m); sync(m, w);
+  return z;
+}
+function kolorujZestaw(z) {
+  z.w.applyOptions(opcjeWykresu()); z.m.applyOptions(opcjeWykresu());
+  z.swiece.applyOptions({ upColor: css("--bull"), downColor: css("--bear"), wickUpColor: css("--bull"), wickDownColor: css("--bear"), priceLineColor: css("--muted") });
+  z.sma20.applyOptions({ color: css("--sma20") }); z.sma200.applyOptions({ color: css("--sma200") });
+  z.macd.applyOptions({ color: css("--sma20") }); z.sig.applyOptions({ color: css("--sma200") });
+}
+const punkt = (d, i) => ({ time: d.t[i], open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i] });
+const wartosc = (d, k, i) => d[k][i] == null ? { time: d.t[i] } : { time: d.t[i], value: d[k][i] };
+const kolorStanu = s => ({ 1: css("--bull"), "-1": css("--bear"), 0: css("--line") })[s];
+const kolorHist = v => v == null ? undefined : (v >= 0 ? css("--bull") : css("--bear")) + "99";
+function wypelnij(z, d, od, doI) {
+  const zakres = [...Array(doI - od).keys()].map(k => k + od);
+  z.swiece.setData(zakres.map(i => punkt(d, i)));
+  z.sma20.setData(zakres.map(i => wartosc(d, "sma20", i))); z.sma200.setData(zakres.map(i => wartosc(d, "sma200", i)));
+  z.stan.setData(zakres.map(i => ({ time: d.t[i], value: 1, color: kolorStanu(d.stan[i]) })));
+  z.hist.setData(zakres.map(i => d.hist[i] == null ? { time: d.t[i] } : { time: d.t[i], value: d.hist[i], color: kolorHist(d.hist[i]) }));
+  z.macd.setData(zakres.map(i => wartosc(d, "macd", i))); z.sig.setData(zakres.map(i => wartosc(d, "sig", i)));
+}
+function dopisz(z, d, i) {
+  z.swiece.update(punkt(d, i));
+  z.sma20.update(wartosc(d, "sma20", i)); z.sma200.update(wartosc(d, "sma200", i));
+  z.stan.update({ time: d.t[i], value: 1, color: kolorStanu(d.stan[i]) });
+  z.hist.update(d.hist[i] == null ? { time: d.t[i] } : { time: d.t[i], value: d.hist[i], color: kolorHist(d.hist[i]) });
+  z.macd.update(wartosc(d, "macd", i)); z.sig.update(wartosc(d, "sig", i));
+}
+// Numer świecy, w której wypadła dana chwila.
+function indeks(czasy, t) {
+  if (t < czasy[0]) return -1;
+  let lo = 0, hi = czasy.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (czasy[m] <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+
+// --- zakładka Rynek ------------------------------------------------------------
+let interwal = "H1", liniePoziomow = [];
+const wlaczone = { "Sygnały MACD": true, "A-H1": true, "N+A": true, "K-H1": true };
+const rynek = zestawWykresow("wykres", "macd");
+function ustawDane(przewin = true) {
+  const d = DANE.swiece[interwal];
+  wypelnij(rynek, d, 0, d.t.length);
+  ustawZnaczniki();
+  if (przewin) {
+    const ile = { D1: 260, H4: 300, H1: 400, M15: 400 }[interwal];
+    rynek.w.timeScale().setVisibleLogicalRange({ from: d.t.length - ile, to: d.t.length + 5 });
+  }
+}
+function ustawZnaczniki() {
+  const d = DANE.swiece[interwal], z = [];
+  if (wlaczone["Sygnały MACD"])
+    for (const [t, k] of d.syg) z.push({ time: t, position: k > 0 ? "belowBar" : "aboveBar", color: k > 0 ? css("--bull") : css("--bear"), shape: k > 0 ? "arrowUp" : "arrowDown", size: 0.7 });
+  for (const [bot, lista] of Object.entries(DANE.transakcje)) {
+    if (!wlaczone[bot]) continue;
+    for (const tr of lista) {
+      const a = indeks(d.t, tr.we); if (a < 0) continue;
+      z.push({ time: d.t[a], position: tr.k > 0 ? "belowBar" : "aboveBar", color: css(KOLORY_BOTOW[bot]), shape: tr.k > 0 ? "arrowUp" : "arrowDown", size: 1.2, text: interwal === "H1" ? bot : "" });
+      const b = indeks(d.t, tr.wy);
+      if (b >= 0) z.push({ time: d.t[b], position: "inBar", color: tr.r > 0 ? css("--bull") : css("--bear"), shape: "circle", size: 0.6 });
+    }
+  }
+  z.sort((x, y) => x.time - y.time);
+  rynek.swiece.setMarkers(z);
+}
+const legenda = document.getElementById("legenda");
+function pokazLegende(i) {
+  const d = DANE.swiece[interwal];
+  if (i == null || i < 0 || i >= d.t.length) i = d.t.length - 1;
+  legenda.innerHTML = `<span><b>${interwal}</b> ${data(d.t[i])}</span><span>O <b>${fmt(d.o[i])}</b></span><span>H <b>${fmt(d.h[i])}</b></span><span>L <b>${fmt(d.l[i])}</b></span><span>C <b>${fmt(d.c[i])}</b></span>` +
+    `<span>SMA20 <b>${fmt(d.sma20[i])}</b></span><span>SMA200 <b>${fmt(d.sma200[i])}</b></span><span>MACD <b>${fmt(d.macd[i])}</b></span><span>sygnał <b>${fmt(d.sig[i])}</b></span><span><b>${OPIS_STANU[d.stan[i]]}</b></span>`;
+}
+rynek.w.subscribeCrosshairMove(p => pokazLegende(p && p.logical != null ? Math.round(p.logical) : null));
+const przyciski = document.getElementById("interwaly");
+function wybierzInterwal(n, przewin = true) {
+  interwal = n;
+  for (const x of przyciski.children) x.setAttribute("aria-pressed", String(x.textContent === n));
+  for (const k of document.querySelectorAll(".kafelek")) k.setAttribute("aria-pressed", String(k.dataset.interwal === n));
+  usunPoziomy(); ustawDane(przewin); pokazLegende(null);
+}
+for (const n of INTERWALY) {
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "interwal-" + n; b.textContent = n;
+  b.addEventListener("click", () => wybierzInterwal(n));
+  przyciski.appendChild(b);
+}
+const przel = document.getElementById("przelaczniki");
+for (const nazwa of Object.keys(wlaczone)) {
+  const sygnaly = nazwa === "Sygnały MACD";
+  const znak = sygnaly ? `linear-gradient(90deg, var(--bull) 50%, var(--bear) 50%)` : `var(${KOLORY_BOTOW[nazwa]})`;
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" id="pokaz-${sygnaly ? "sygnaly" : nazwa}" checked><span class="znak" style="background:${znak}"></span>${nazwa}`;
+  l.querySelector("input").addEventListener("change", e => { wlaczone[nazwa] = e.target.checked; ustawZnaczniki(); });
+  przel.appendChild(l);
+}
+function usunPoziomy() { for (const p of liniePoziomow) rynek.swiece.removePriceLine(p); liniePoziomow = []; }
+function pokazTransakcje(tr) {
+  pokazWidok("rynek");
+  if (interwal !== "H1") wybierzInterwal("H1", false);
+  usunPoziomy();
+  const styl = LightweightCharts.LineStyle.Dashed;
+  liniePoziomow = [
+    rynek.swiece.createPriceLine({ price: tr.cw, color: css("--fg"), lineWidth: 1, lineStyle: styl, title: "wejście" }),
+    rynek.swiece.createPriceLine({ price: tr.sl, color: css("--bear"), lineWidth: 1, lineStyle: styl, title: "stop" }),
+    rynek.swiece.createPriceLine({ price: tr.tp, color: css("--bull"), lineWidth: 1, lineStyle: styl, title: "cel" }),
+  ];
+  const czasy = DANE.swiece.H1.t;
+  const a = indeks(czasy, tr.we), b = indeks(czasy, tr.wy);
+  rynek.w.timeScale().setVisibleLogicalRange({ from: a - 60, to: (b < 0 ? czasy.length - 1 : b) + 30 });
+}
+
+// --- zakładka Symulacja ----------------------------------------------------------
+const sym = { z: zestawWykresow("sym-wykres", "sym-macd"), timer: null, i: 0, baza: 0, koniec: 0, wejscia: {}, wyjscia: {},
+              znaczniki: [], linie: [], pozycja: null, kapital: 10000, liczba: 0, cele: 0, sumaR: 0 };
+const $ = id => document.getElementById(id);
+for (const bot of Object.keys(DANE.transakcje)) $("sym-bot").add(new Option(bot === "N+A" ? `N+A (agent, model ${DANE.ziarno})` : bot, bot));
+for (const [k, [opis]] of Object.entries(OKRESY)) $("sym-okres").add(new Option(opis, k));
+function dziennik(t, tekst) {
+  const li = document.createElement("li");
+  li.innerHTML = `<time>${data(t)}</time>${tekst}`;
+  $("sym-dziennik").prepend(li);
+}
+function trendD1(t) {
+  const d = DANE.swiece.D1, i = indeks(d.t, t - 86400);  // dzień zamknięty najpóźniej w chwili t
+  if (i < 0 || d.sma20[i] == null || d.sma200[i] == null) return 0;
+  return d.sma20[i] > d.sma200[i] ? 1 : -1;
+}
+function pokazStan() {
+  const d = DANE.swiece.H1, i = Math.max(sym.i - 1, 0), t = trendD1(d.t[i]);
+  const zysk = sym.kapital / 10000 - 1;
+  $("sym-stan").innerHTML =
+    `<dt>Czas</dt><dd>${data(d.t[i])}</dd><dt>Cena</dt><dd>${fmt(d.c[i])}</dd>` +
+    `<dt>Trend z D1</dt><dd class="${t > 0 ? "plus" : t < 0 ? "minus" : ""}">${t > 0 ? "wzrost" : t < 0 ? "spadek" : "–"}</dd>` +
+    `<dt>Rachunek</dt><dd>${fmt(sym.kapital)} USD <span class="${zysk >= 0 ? "plus" : "minus"}">(${zysk >= 0 ? "+" : "−"}${fmt(Math.abs(zysk) * 100)}%)</span></dd>` +
+    `<dt>Transakcje</dt><dd>${sym.liczba} (cel: ${sym.cele}, suma ${sym.liczba ? znakR(sym.sumaR) : "0R"})</dd>`;
+  const p = $("sym-pozycja"), tr = sym.pozycja;
+  p.dataset.k = tr ? tr.k : 0;
+  p.innerHTML = tr ? `<b>${tr.k > 0 ? "Pozycja długa" : "Pozycja krótka"}</b> od ${fmt(tr.cw)}<br>stop ${fmt(tr.sl)} · cel ${fmt(tr.tp)}` : "Bot nie ma otwartej pozycji.";
+  legendaSym(null);
+}
+function przygotuj() {
+  zatrzymaj();
+  const d = DANE.swiece.H1, [, od, doD] = OKRESY[$("sym-okres").value], bot = $("sym-bot").value;
+  const start = sekundy(od), koniec = sekundy(doD);
+  sym.i = d.t.findIndex(t => t >= start); sym.koniec = d.t.findIndex(t => t >= koniec); if (sym.koniec < 0) sym.koniec = d.t.length;
+  sym.wejscia = {}; sym.wyjscia = {};
+  for (const tr of DANE.transakcje[bot].filter(x => x.okres === $("sym-okres").value)) {
+    (sym.wejscia[indeks(d.t, tr.we)] ||= []).push(tr);
+    (sym.wyjscia[Math.min(indeks(d.t, tr.wy), sym.koniec - 1)] ||= []).push(tr);
+  }
+  sym.baza = Math.max(0, sym.i - 150);
+  wypelnij(sym.z, d, sym.baza, sym.i);
+  for (const l of sym.linie) sym.z.swiece.removePriceLine(l);
+  Object.assign(sym, { znaczniki: [], linie: [], pozycja: null, kapital: 10000, liczba: 0, cele: 0, sumaR: 0 });
+  sym.z.swiece.setMarkers([]);
+  pokazOstatnie();
+  $("sym-dziennik").innerHTML = "";
+  dziennik(d.t[sym.i], `Start: ${OKRESY[$("sym-okres").value][0]}, rachunek 10 000,00 USD.`);
+  $("sym-start").textContent = "Symuluj";
+  pokazStan();
+}
+// Wykres symulacji zawsze pokazuje ostatnie świece, niezależnie od tego, czy zakładka była ukryta.
+function pokazOstatnie() {
+  const n = sym.i - sym.baza;
+  sym.z.w.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 120), to: n + 8 });
+}
+// Gdy zakładka się pokaże albo zmieni się szerokość okna, wykres znowu pokazuje ostatnie świece.
+if (window.ResizeObserver) new ResizeObserver(() => pokazOstatnie()).observe(document.getElementById("sym-wykres"));
+function zamknij(tr) {
+  const d = DANE.swiece.H1, x = indeks(d.t, tr.wy);
+  for (const l of sym.linie) sym.z.swiece.removePriceLine(l);
+  sym.linie = []; sym.pozycja = null;
+  sym.kapital = tr.kap; sym.liczba += 1; sym.sumaR += tr.r; if (tr.powod === "cel") sym.cele += 1;
+  sym.znaczniki.push({ time: d.t[Math.min(x, sym.koniec - 1)], position: "inBar", color: tr.r > 0 ? css("--bull") : css("--bear"), shape: "circle", size: 1 });
+  const jak = tr.powod === "cel" ? "na celu" : tr.powod === "stop" ? "na stopie" : "na końcu okresu";
+  dziennik(tr.wy, `Zamknięcie ${jak} po ${fmt(tr.cy)}: <span class="${tr.r > 0 ? "plus" : "minus"}">${znakR(tr.r)}</span>, rachunek ${fmt(tr.kap)} USD.`);
+}
+function otworz(tr) {
+  const d = DANE.swiece.H1, styl = LightweightCharts.LineStyle.Dashed;
+  sym.pozycja = tr;
+  sym.linie = [
+    sym.z.swiece.createPriceLine({ price: tr.sl, color: css("--bear"), lineWidth: 1, lineStyle: styl, title: "stop" }),
+    sym.z.swiece.createPriceLine({ price: tr.tp, color: css("--bull"), lineWidth: 1, lineStyle: styl, title: "cel" }),
+  ];
+  sym.znaczniki.push({ time: d.t[indeks(d.t, tr.we)], position: tr.k > 0 ? "belowBar" : "aboveBar", color: css(KOLORY_BOTOW[$("sym-bot").value]),
+                       shape: tr.k > 0 ? "arrowUp" : "arrowDown", size: 1.6 });
+  dziennik(tr.we, `Otwarcie: ${tr.k > 0 ? "kupno" : "sprzedaż"} po ${fmt(tr.cw)}, stop ${fmt(tr.sl)}, cel ${fmt(tr.tp)}.`);
+}
+// Jeden krok = jedna nowa świeca H1. Zwraca true, gdy bot otworzył pozycję.
+function krok() {
+  if (sym.i >= sym.koniec) { zatrzymaj(); dziennik(DANE.swiece.H1.t[sym.koniec - 1], "Koniec okresu."); $("sym-start").disabled = true; return false; }
+  const d = DANE.swiece.H1, i = sym.i, wejscia = sym.wejscia[i] || [], wyjscia = sym.wyjscia[i] || [];
+  dopisz(sym.z, d, i);
+  for (const tr of wyjscia) if (!wejscia.includes(tr)) zamknij(tr);
+  for (const tr of wejscia) otworz(tr);
+  for (const tr of wyjscia) if (wejscia.includes(tr)) zamknij(tr);
+  if (wejscia.length || wyjscia.length) sym.z.swiece.setMarkers([...sym.znaczniki].sort((a, b) => a.time - b.time));
+  sym.i += 1;
+  return wejscia.length > 0;
+}
+function zatrzymaj() { if (sym.timer) clearInterval(sym.timer); sym.timer = null; $("sym-start").textContent = "Symuluj"; }
+function start() {
+  if (sym.timer) { zatrzymaj(); return; }
+  const tempo = Number($("sym-tempo").value), odstep = Math.max(1000 / tempo, 40), naRaz = Math.max(1, Math.round(tempo * odstep / 1000));
+  $("sym-start").textContent = "Pauza";
+  sym.timer = setInterval(() => { for (let k = 0; k < naRaz && sym.timer; k++) krok(); pokazOstatnie(); pokazStan(); }, odstep);
+}
+$("sym-start").addEventListener("click", start);
+$("sym-reset").addEventListener("click", () => { $("sym-start").disabled = false; przygotuj(); });
+$("sym-nastepna").addEventListener("click", () => {
+  zatrzymaj();
+  let otwarte = false;
+  while (!otwarte && sym.i < sym.koniec) otwarte = krok();
+  pokazOstatnie(); pokazStan();
+});
+for (const id of ["sym-bot", "sym-okres"]) $(id).addEventListener("change", () => { $("sym-start").disabled = false; przygotuj(); });
+$("sym-tempo").addEventListener("change", () => { if (sym.timer) { zatrzymaj(); start(); } });
+function legendaSym(i) {
+  const d = DANE.swiece.H1;
+  if (i == null || i < sym.baza || i >= sym.i) i = sym.i - 1;
+  if (i < 0) return;
+  $("sym-legenda").innerHTML = `<span><b>H1</b> ${data(d.t[i])}</span><span>O <b>${fmt(d.o[i])}</b></span><span>H <b>${fmt(d.h[i])}</b></span><span>L <b>${fmt(d.l[i])}</b></span><span>C <b>${fmt(d.c[i])}</b></span><span>MACD <b>${fmt(d.macd[i])}</b></span><span>sygnał <b>${fmt(d.sig[i])}</b></span>`;
+}
+sym.z.w.subscribeCrosshairMove(p => legendaSym(p && p.logical != null ? sym.baza + Math.round(p.logical) : null));
+
+// --- zakładka Transakcje ---------------------------------------------------------
+for (const bot of Object.keys(DANE.transakcje)) $("tab-bot").add(new Option(bot, bot));
+for (const [k, [opis]] of Object.entries(OKRESY)) $("tab-okres").add(new Option(opis, k));
+function wypelnijTabele() {
+  const lista = $("lista"), bot = $("tab-bot").value, okres = $("tab-okres").value, wszystkie = [];
+  lista.innerHTML = "";
+  for (const [nazwa, tr] of Object.entries(DANE.transakcje))
+    if (!bot || bot === nazwa) for (const t of tr) if (!okres || t.okres === okres) wszystkie.push([nazwa, t]);
+  wszystkie.sort((x, y) => y[1].we - x[1].we);
+  $("tytul-tabeli").textContent = transakcjeSlownie(wszystkie.length);
+  for (const [nazwa, t] of wszystkie) {
+    const w = document.createElement("tr");
+    w.tabIndex = 0;
+    w.innerHTML = `<td>${nazwa}</td><td>${OKRESY[t.okres][0]}</td><td>${data(t.we)}</td><td>${t.k > 0 ? "długa" : "krótka"}</td><td>${fmt(t.cw)}</td><td>${fmt(t.sl)}</td><td>${fmt(t.tp)}</td><td>${data(t.wy)}</td><td class="${t.r > 0 ? "plus" : "minus"}">${znakR(t.r)}</td>`;
+    w.addEventListener("click", () => pokazTransakcje(t));
+    w.addEventListener("keydown", e => { if (e.key === "Enter") pokazTransakcje(t); });
+    lista.appendChild(w);
+  }
+}
+$("tab-bot").addEventListener("change", wypelnijTabele); $("tab-okres").addEventListener("change", wypelnijTabele);
+
+// --- zakładki i adres #widok -------------------------------------------------------
+const WIDOKI = ["rynek", "symulacja", "transakcje", "opis"];
+function pokazWidok(w) {
+  if (!WIDOKI.includes(w)) w = "rynek";
+  for (const v of WIDOKI) {
+    $("widok-" + v).hidden = v !== w;
+    $("zakladka-" + v).setAttribute("aria-selected", String(v === w));
+  }
+  if (w === "symulacja") { pokazStan(); requestAnimationFrame(pokazOstatnie); } else zatrzymaj();
+  try { if (location.hash !== "#" + w) history.replaceState(null, "", "#" + w); } catch (e) {}
+}
+for (const b of document.querySelectorAll(".zakladki button")) b.addEventListener("click", () => pokazWidok(b.dataset.widok));
+window.addEventListener("hashchange", () => pokazWidok(location.hash.slice(1)));
+
+// --- start ------------------------------------------------------------------------
+function przemaluj() { kolorujZestaw(rynek); kolorujZestaw(sym.z); ustawDane(false); ustawZnaczniki(); }
+kolorujZestaw(rynek); kolorujZestaw(sym.z);
+// A-H1 bierze kierunek ze średnich dziennych, więc średnie z H1 w symulacji tylko by myliły.
+sym.z.sma20.applyOptions({ visible: false }); sym.z.sma200.applyOptions({ visible: false });
+wybierzInterwal(interwal);
+wypelnijTabele();
+przygotuj();
+pokazWidok(location.hash.slice(1));
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", przemaluj);
+new MutationObserver(przemaluj).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+if (document.fonts) document.fonts.ready.then(przemaluj);
+</script>

@@ -1,0 +1,11 @@
+algorytm,sygnałów,sygnałów wykonalnych w sesji,długich,krótkich,transakcji
+A-H1,2896,1421,1606,1290,720
+A-D1,126,126,73,53,90
+K-H1,265,159,149,116,122
+K-M15,443,180,247,196,117
+V3,1178,647,673,505,407
+trend D1,76133,32893,42748,33385,1137
+A-H1 zero sygnału,895,384,506,389,325
+A-D1 zero sygnału,29,29,18,11,28
+"A-D1 stop 1,5 ATR",126,126,73,53,109
+A-D1 stop 3 ATR,126,126,73,53,63

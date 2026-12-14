@@ -1,0 +1,25 @@
+,V0,V1,V2,V3,kup i trzymaj
+CAGR [%],-3.87,0.59,1.94,1.47,4.22
+Calmar,-0.067,0.021,0.098,0.098,0.094
+Sharpe,-0.334,0.109,0.255,0.251,0.344
+Sortino,-0.472,0.157,0.373,0.367,0.478
+czas w rynku [%],65.12,55.15,45.14,31.6,
+kapitał końcowy [USD],5866.31,10823.1,12955.87,12177.35,17475.73
+kapitał początkowy [USD],10000.0,10000.0,10000.0,10000.0,10000.0
+koszt_poslizgu [USD],0.0,0.0,0.0,0.0,
+koszt_prowizji [USD],0.0,0.0,0.0,0.0,
+koszt_swapu [USD],0.0,0.0,0.0,0.0,
+koszty jako % zysku brutto,,69.38,38.68,27.67,
+koszty spreadu [USD],1619.1,1864.84,1864.44,833.03,
+liczba transakcji,952.0,812.0,722.0,407.0,0.0
+maks. obsunięcie [%],-57.85,-28.06,-19.87,-14.96,-44.85
+najdłuższe obsunięcie [dni],4732.0,1953.0,1472.0,1960.0,3260.0
+najgorsza transakcja [R],-1.3,-1.03,-1.2,-1.2,
+najlepsza transakcja [R],1.5,1.5,1.5,1.5,
+oczekiwana wartość [R],-0.0487,0.0173,0.0434,0.056,
+profit factor,0.907,1.017,1.063,1.087,
+transakcji zyskownych [%],38.13,40.76,41.83,42.26,
+zamkniętych na celu [%],38.03,40.64,41.69,42.26,
+zwrot całkowity [%],-41.34,8.23,29.56,21.77,74.76
+zwrot na obrót [bp],-2.670037832967177,0.45318810029224466,1.6306541904934102,2.648063735255959,
+średni czas trzymania [h],80.98,80.41,74.02,91.93,

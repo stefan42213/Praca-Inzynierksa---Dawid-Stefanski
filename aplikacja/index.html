@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Symulator modeli na złocie</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='8' fill='%23d9a52b'/%3E%3Cpath d='M8 20.5 10.6 13h8.8l2.6 7.5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE   narzędzie badawcze: spokojne, gęste, czytelne jak aplikacja systemowa
+   IDEA    lista obserwowanych instrumentów, tylko zamiast spółek są modele handlujące złotem
+   PICTURE wykres świec H1 odtwarzany świeca po świecy, z wejściami modelu, MACD i rachunkiem pod spodem
+   COLOUR  tło szare #f2f2f7 / czarne, karty białe / grafitowe, akcent systemowy niebieski, zysk zielony, strata czerwona
+   TYPE    krój systemowy (SF Pro na Macu i iPhonie, Inter na pozostałych)
+   LAYOUT  pasek narzędzi, ranking w panelu bocznym, model i odtwarzacz obok; na telefonie ranking wysuwa się jako arkusz */
+:root {
+  color-scheme: light;
+  --bg: #f2f2f7; --card: #ffffff; --card2: #f7f7fa; --track: #e6e6eb; --thumb: #ffffff;
+  --ink: #1d1d1f; --ink2: #6e6e73; --sep: #d8d8dd; --grid: #ececf0;
+  --tint: #0071e3; --tint-bg: #0071e31a; --green: #28a745; --green-ink: #1f7f35; --red: #e5342a; --red-ink: #c4160b;
+  --orange: #c8640a; --bh: #8e8e93; --bar: rgba(242, 242, 247, .8);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .05);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --bg: #000000; --card: #1c1c1e; --card2: #232325; --track: #2c2c2f; --thumb: #636366;
+  --ink: #f5f5f7; --ink2: #98989d; --sep: #38383a; --grid: #2a2a2c;
+  --tint: #0a84ff; --tint-bg: #0a84ff26; --green: #30d158; --green-ink: #30d158; --red: #ff453a; --red-ink: #ff6961;
+  --orange: #e07a0b; --bh: #8e8e93; --bar: rgba(22, 22, 23, .8); --shadow: none; } }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000; --card: #1c1c1e; --card2: #232325; --track: #2c2c2f; --thumb: #636366;
+  --ink: #f5f5f7; --ink2: #98989d; --sep: #38383a; --grid: #2a2a2c;
+  --tint: #0a84ff; --tint-bg: #0a84ff26; --green: #30d158; --green-ink: #30d158; --red: #ff453a; --red-ink: #ff6961;
+  --orange: #e07a0b; --bh: #8e8e93; --bar: rgba(22, 22, 23, .8); --shadow: none; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, tr:focus-visible, .wiersz:focus-visible { outline: 3px solid color-mix(in srgb, var(--tint) 55%, transparent); outline-offset: 1px; }
+h1, h2, h3, p { margin: 0; }
+.plus { color: var(--green-ink); } .minus { color: var(--red-ink); } .szary { color: var(--ink2); }
+.liczba { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* pasek narzędzi */
+.pasek { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 56px;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--sep); }
+.pasek .seg { order: 0; margin-right: auto; }
+.kurs { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.kurs b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.kurs small { font-size: 13px; color: var(--ink2); }
+.pigulka { display: inline-block; min-width: 64px; text-align: right; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; padding: 3px 8px; border-radius: 6px; color: #fff; background: var(--bh); white-space: nowrap; }
+.pigulka.plus { background: #1f8f3a; color: #fff; } .pigulka.minus { background: #d92d20; color: #fff; }
+.przycisk.przycisk-rankingu, .przycisk.zmien { display: none; }
+
+/* kontrolki */
+.seg { display: inline-flex; background: var(--track); border-radius: 9px; padding: 2px; gap: 2px; max-width: 100%; }
+.seg button { flex: 1 1 auto; border: 0; background: transparent; border-radius: 7px; min-height: 32px; padding: 0 12px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--thumb); font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, .12), 0 1px 1px rgba(0, 0, 0, .04); }
+.przycisk { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 9px; border: 0; background: var(--track); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.przycisk:hover { filter: brightness(.97); }
+.przycisk svg { width: 16px; height: 16px; fill: currentColor; }
+.okragly { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--tint); color: #fff; }
+.okragly svg { width: 20px; height: 20px; }
+.przel { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; cursor: pointer; font-size: 14px; }
+.przel input { appearance: none; -webkit-appearance: none; flex: none; width: 51px; height: 31px; margin: 0; border-radius: 16px; background: var(--track); position: relative; cursor: pointer; transition: background .2s; }
+.przel input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .08); transition: transform .2s; }
+.przel input:checked { background: var(--green); }
+.przel input:checked::after { transform: translateX(20px); }
+select { appearance: none; -webkit-appearance: none; min-height: 32px; border: 0; border-radius: 8px; padding: 0 30px 0 10px; background: var(--track) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238e8e93' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center; font-size: 13px; font-weight: 500; cursor: pointer; }
+@media (pointer: coarse) { .seg button { min-height: 40px; } select, .przycisk { min-height: 44px; } select { font-size: 16px; } }
+
+/* układ: panel boczny + treść */
+.app { display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+.bok { position: sticky; top: var(--pasek-h, 57px); height: calc(100dvh - var(--pasek-h, 57px)); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); border-right: 1px solid var(--sep); display: flex; flex-direction: column; }
+.bok-glowa { padding: 16px 16px 10px; display: grid; gap: 10px; border-bottom: 1px solid var(--sep); position: sticky; top: 0; background: var(--card); z-index: 2; }
+.bok-glowa h2 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.bok-glowa h2 small { font-size: 13px; font-weight: 400; color: var(--ink2); }
+.szukaj { display: flex; align-items: center; gap: 6px; background: var(--track); border-radius: 10px; padding: 0 10px; min-height: 36px; }
+.szukaj svg { width: 15px; height: 15px; fill: var(--ink2); flex: none; }
+.szukaj input { flex: 1; border: 0; background: transparent; font-size: 16px; padding: 6px 0; outline: none; }
+.rzad { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rzad > span { font-size: 13px; color: var(--ink2); }
+.bok .seg { width: 100%; }
+.uwaga { font-size: 13px; color: var(--ink2); }
+.uwaga.scen { margin: -8px 4px 0; }
+.lista { list-style: none; margin: 0; padding: 6px 8px 24px; }
+.wiersz { width: 100%; display: grid; grid-template-columns: 26px minmax(0, 1fr) 60px auto; align-items: center; gap: 10px; text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 9px 8px; cursor: pointer; min-height: 56px; }
+.wiersz:hover { background: var(--card2); }
+.wiersz .miejsce { font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; text-align: right; }
+.wiersz b { display: block; font-weight: 600; font-size: 15px; line-height: 1.25; }
+.wiersz small { display: block; font-size: 13px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wiersz svg { width: 60px; height: 28px; overflow: visible; }
+.wiersz svg path { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.wiersz svg line { stroke: var(--sep); stroke-dasharray: 2 3; }
+.wiersz .gora { stroke: var(--green); } .wiersz .dol { stroke: var(--red); }
+.wiersz[aria-current="true"] { background: var(--tint); color: #fff; }
+.wiersz[aria-current="true"] small, .wiersz[aria-current="true"] .miejsce { color: #ffffffd0; }
+.wiersz[aria-current="true"] .pigulka { background: #ffffff33; }
+.wiersz[aria-current="true"] svg path { stroke: #fff; } .wiersz[aria-current="true"] svg line { stroke: #ffffff66; }
+.pusto { padding: 24px 12px; color: var(--ink2); text-align: center; }
+.zaslona { display: none; }
+
+.tresc { container: tresc / inline-size; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 48px 24px; display: grid; gap: 16px; max-width: 1320px; width: 100%; }
+.karta { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 16px; display: grid; gap: 12px; }
+.ladowanie { padding: 48px 16px; text-align: center; color: var(--ink2); }
+.ladowanie b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 6px; }
+
+/* nagłówek modelu i liczby */
+.model { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.model h1 { font-size: clamp(26px, 3.2vw, 34px); line-height: 1.08; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+.model p { color: var(--ink2); margin-top: 6px; max-width: 68ch; }
+.miejsce-duze { display: flex; align-items: center; gap: 10px; }
+.miejsce-duze b { font-size: 34px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.miejsce-duze span { font-size: 13px; color: var(--ink2); line-height: 1.3; }
+.kafle { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--card); border-radius: 14px; box-shadow: var(--shadow); }
+.kafel { padding: 14px 16px; display: grid; gap: 2px; align-content: start; }
+.kafel + .kafel { border-left: 1px solid var(--sep); }
+.kafel span { font-size: 13px; color: var(--ink2); }
+.kafel strong { font-size: 24px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.kafel small { font-size: 13px; color: var(--ink2); }
+
+/* odtwarzacz */
+.odtwarzacz { container-type: inline-size; }
+.odtw-gora { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.rachunek { display: grid; gap: 0; }
+.rachunek span { font-size: 13px; color: var(--ink2); }
+.rachunek strong { font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rachunek strong em { font-style: normal; font-size: 19px; margin-left: 10px; }
+.rachunek span b { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.rachunek span b.plus { color: var(--green-ink); } .rachunek span b.minus { color: var(--red-ink); }
+.transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.tempo { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); }
+.suwak-rzad { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; margin: 0; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--tint) var(--p, 0%), var(--track) var(--p, 0%)); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--track); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--tint); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25), 0 0 0 .5px rgba(0, 0, 0, .06); }
+input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.uklad { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; align-items: start; }
+.wykresy { display: grid; gap: 4px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; min-height: 19px; }
+.legenda b { color: var(--ink); font-weight: 500; }
+.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.podpis { font-size: 13px; color: var(--ink2); margin-top: 6px; }
+#s-cena { height: 340px; } #s-macd { height: 92px; } #s-kapital { height: 150px; }
+#r-wykres { height: 430px; } #r-macd { height: 120px; }
+.boczna { display: grid; gap: 12px; }
+.pozycja { border-radius: 12px; padding: 12px 14px; background: var(--card2); display: grid; gap: 4px; font-size: 14px; }
+.pozycja[data-k="1"] { background: color-mix(in srgb, var(--green) 13%, var(--card)); }
+.pozycja[data-k="-1"] { background: color-mix(in srgb, var(--red) 12%, var(--card)); }
+.pozycja b { font-size: 15px; }
+.statystyki { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+.statystyki dt { color: var(--ink2); } .statystyki dt small { font-size: 13px; } .statystyki dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.boczna h3 { font-size: 15px; font-weight: 600; }
+.dziennik { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; font-size: 14px; }
+.dziennik li { padding: 8px 0; border-top: 1px solid var(--sep); }
+.dziennik time { display: block; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+@container (max-width: 860px) { .uklad { grid-template-columns: minmax(0, 1fr); } .boczna { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .boczna .dz { grid-column: 2; grid-row: 1 / span 3; } }
+@container (max-width: 520px) { .boczna { grid-template-columns: minmax(0, 1fr); } .boczna .dz { grid-column: auto; grid-row: auto; } }
+
+/* tabele */
+.scroll { overflow-x: auto; }
+.tabela-wys { max-height: 420px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { text-align: right; font-weight: 500; font-size: 13px; color: var(--ink2); padding: 8px 10px; border-bottom: 1px solid var(--sep); white-space: nowrap; position: sticky; top: 0; background: var(--card); }
+td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--sep); white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+tbody tr { cursor: pointer; } tbody tr:hover { background: var(--card2); }
+.naglowek-karty { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.naglowek-karty h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+
+/* rynek */
+.werdykt { border-radius: 14px; padding: 14px 16px; background: var(--card); box-shadow: var(--shadow); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.werdykt strong { font-size: 17px; }
+.werdykt[data-stan="1"] strong { color: var(--green-ink); } .werdykt[data-stan="-1"] strong { color: var(--red-ink); }
+.werdykt span { color: var(--ink2); }
+.interwaly { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.interwal { text-align: left; border: 0; background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 14px 16px; display: grid; gap: 8px; cursor: pointer; }
+.interwal[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--tint); }
+.interwal .gora { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.interwal .gora b { font-size: 17px; }
+.stan { font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--track); color: var(--ink2); white-space: nowrap; }
+.stan[data-s="1"] { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green-ink); }
+.stan[data-s="-1"] { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red-ink); }
+.sterowanie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.sterowanie .przel { gap: 10px; }
+
+/* opis */
+.opis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.opis .karta p + p { margin-top: 0; }
+.opis h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.opis ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.modele-opis { margin: 0; display: grid; gap: 10px; }
+.modele-opis dt { font-weight: 600; } .modele-opis dt small { font-weight: 400; color: var(--ink2); margin-left: 6px; }
+.modele-opis dd { margin: 0; color: var(--ink2); }
+.szeroka { grid-column: 1 / -1; }
+
+@container tresc (max-width: 720px) {
+  .kafle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kafel:nth-child(n) { border-left: 0; border-top: 1px solid var(--sep); } .kafel:nth-child(-n+2) { border-top: 0; } .kafel:nth-child(even) { border-left: 1px solid var(--sep); }
+  .kafel:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kafel strong { font-size: 21px; }
+}
+@media (max-width: 1000px) { .app { grid-template-columns: 300px minmax(0, 1fr); } .interwaly { grid-template-columns: repeat(2, minmax(0, 1fr)); } .opis { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .bok { position: fixed; left: 0; right: 0; bottom: 0; top: auto; height: 86dvh; z-index: 40; border-right: 0; border-radius: 16px 16px 0 0; transform: translateY(105%); visibility: hidden; transition: transform .3s ease, visibility 0s .3s; box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); }
+  .bok.otwarty { transform: none; visibility: visible; transition: transform .3s ease; }
+  .bok-glowa { border-radius: 16px 16px 0 0; }
+  .bok-glowa::before { content: ""; justify-self: center; width: 36px; height: 5px; border-radius: 3px; background: var(--sep); margin-top: -8px; }
+  .zaslona { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .zaslona.otwarta { opacity: 1; pointer-events: auto; }
+  .przycisk.przycisk-rankingu, .przycisk.zmien { display: inline-flex; }
+  .tresc { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+}
+@media (max-width: 640px) {
+  .pasek .seg { order: 3; flex: 1 1 100%; margin-right: 0; }
+  .kurs { margin-right: auto; }
+  .kurs small { display: none; }
+  #s-cena { height: 260px; } #s-macd { height: 76px; } #s-kapital { height: 120px; }
+  #r-wykres { height: 320px; } #r-macd { height: 100px; }
+  .interwaly { gap: 8px; }
+  .rachunek strong { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .bok, .zaslona, .przel input, .przel input::after { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="pasek" id="pasek">
+  <div class="seg" role="tablist" aria-label="Widok" id="widoki">
+    <button type="button" role="tab" id="zakladka-symulacja" data-widok="symulacja">Symulacja</button>
+    <button type="button" role="tab" id="zakladka-rynek" data-widok="rynek">Rynek</button>
+    <button type="button" role="tab" id="zakladka-opis" data-widok="opis">Jak czytać</button>
+  </div>
+  <div class="kurs" id="kurs" aria-live="polite"></div>
+  <button type="button" class="przycisk przycisk-rankingu" id="otworz-ranking" aria-controls="bok">Ranking</button>
+</header>
+
+<div class="app">
+  <aside class="bok" id="bok" aria-label="Ranking modeli">
+    <div class="bok-glowa">
+      <h2>Ranking <small id="ile"></small></h2>
+      <label class="szukaj"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 1a5.5 5.5 0 0 1 4.38 8.82l3.65 3.65-1.06 1.06-3.65-3.65A5.5 5.5 0 1 1 6.5 1zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><input id="szukaj" type="search" placeholder="Szukaj modelu" autocomplete="off" aria-label="Szukaj modelu"></label>
+      <div class="seg" role="group" aria-label="Okres" id="okres"></div>
+      <div class="rzad"><span>Kolejność według</span>
+        <select id="sortuj" aria-label="Kolejność według">
+          <option value="s">wskaźnika Sharpe’a</option><option value="z">zwrotu</option><option value="dd">obsunięcia</option><option value="ca">wskaźnika Calmara</option><option value="so">wskaźnika Sortino</option>
+        </select></div>
+      <div class="seg" role="group" aria-label="Rodzaj modelu" id="rodzaj"></div>
+      <label class="przel"><span>Tylko spread<br><small class="szary">bez prowizji, finansowania i poślizgu</small></span><input type="checkbox" id="tylko-spread" role="switch"></label>
+      <p class="uwaga">Kolejność liczona na tym samym okresie, który odtwarza symulacja, więc to ocena po fakcie.</p>
+    </div>
+    <ol class="lista" id="lista"></ol>
+  </aside>
+  <div class="zaslona" id="zaslona"></div>
+
+  <main class="tresc">
+    <div class="ladowanie" id="ladowanie"><b>Wczytywanie danych</b><span id="postep">Notowania złota, wyniki 67 modeli i ich transakcje.</span></div>
+
+    <section id="widok-symulacja" role="tabpanel" aria-labelledby="zakladka-symulacja" hidden>
+      <div style="display:grid;gap:16px">
+        <div class="model">
+          <div>
+            <h1 id="m-nazwa"></h1>
+            <p id="m-opis"></p>
+          </div>
+          <div class="miejsce-duze"><b id="m-miejsce"></b><span id="m-miejsce-opis"></span>
+            <button type="button" class="przycisk zmien" id="zmien-model">Zmień model</button></div>
+        </div>
+        <div class="kafle" id="kafle"></div>
+        <p class="uwaga scen" id="m-scen"></p>
+
+        <div class="karta odtwarzacz">
+          <div class="odtw-gora">
+            <div class="rachunek" aria-live="off">
+              <span id="s-czas"></span>
+              <strong id="s-rachunek"></strong>
+              <span id="s-rozbicie"></span>
+              <span id="s-bh"></span>
+            </div>
+            <div class="transport">
+              <button type="button" class="przycisk okragly" id="s-graj" aria-label="Odtwarzaj"></button>
+              <button type="button" class="przycisk" id="s-nastepna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l10-7zM16 5h3v14h-3z"/></svg>Następna transakcja</button>
+              <button type="button" class="przycisk" id="s-reset" aria-label="Od początku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1L7 5.5 12 10V7a5 5 0 1 1-5 5H4a8 8 0 1 0 8-8z"/></svg>Od początku</button>
+              <span class="tempo">Tempo <span class="seg" role="group" aria-label="Świec na sekundę" id="tempo"></span> świec/s</span>
+              <label class="przel" style="min-height:36px"><span>W pętli</span><input type="checkbox" id="s-petla" role="switch" checked></label>
+            </div>
+          </div>
+          <div class="suwak-rzad"><span id="s-od"></span><input type="range" id="s-suwak" aria-label="Chwila symulacji" min="0" max="1" value="0"><span id="s-do"></span></div>
+          <div class="uklad">
+            <div class="wykresy">
+              <div class="legenda" id="s-legenda"></div>
+              <div id="s-cena"></div>
+              <div class="podpis">MACD na H1: linia, sygnał i histogram</div>
+              <div id="s-macd"></div>
+              <div class="legenda" id="s-legenda-kapital" style="margin-top:6px"></div>
+              <div id="s-kapital"></div>
+            </div>
+            <div class="boczna">
+              <div class="pozycja" id="s-pozycja"></div>
+              <dl class="statystyki" id="s-staty"></dl>
+              <div class="dz"><h3>Dziennik</h3><ol class="dziennik" id="s-dziennik"></ol></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="karta">
+          <div class="naglowek-karty"><h2>Transakcje modelu</h2><span class="szary" id="t-ile"></span></div>
+          <div class="scroll tabela-wys">
+            <table>
+              <thead><tr><th>Wejście</th><th class="l">Kierunek</th><th>Cena</th><th>Stop</th><th>Cel</th><th>Wyjście</th><th class="l">Zamknięcie</th><th>Wynik</th><th>Rachunek</th></tr></thead>
+              <tbody id="t-lista"></tbody>
+            </table>
+          </div>
+          <p class="szary" style="font-size:13px">Kliknij wiersz, a symulacja przeskoczy do tej transakcji.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="widok-rynek" role="tabpanel" aria-labelledby="zakladka-rynek" hidden>
+      <div style="display:grid;gap:16px">
+        <div class="werdykt" id="werdykt"></div>
+        <div class="interwaly" id="interwaly" role="group" aria-label="Stan interwałów"></div>
+        <div class="karta">
+          <div class="sterowanie">
+            <div class="seg" role="group" aria-label="Interwał" id="r-interwal"></div>
+            <label class="przel"><span>Sygnały MACD</span><input type="checkbox" id="r-sygnaly" role="switch" checked></label>
+            <label class="przel"><span id="r-tr-opis">Transakcje modelu</span><input type="checkbox" id="r-transakcje" role="switch" checked></label>
+          </div>
+          <div class="legenda" id="r-legenda"></div>
+          <div id="r-wykres"></div>
+          <div class="podpis">MACD: linia, sygnał i histogram</div>
+          <div id="r-macd"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="widok-opis" role="tabpanel" aria-labelledby="zakladka-opis" hidden>
+      <div class="opis">
+        <div class="karta">
+          <h2>Co tu widać</h2>
+          <p>Symulacja odtwarza transakcje zapisane w badaniu, świeca po świecy na wykresie H1. Nic nie jest liczone na nowo: model otwiera i zamyka pozycje dokładnie tam, gdzie zrobił to w zamrożonej ocenie z 14.11.2026, a rachunek na końcu zgadza się z tabelą wyników.</p>
+          <p>Między wejściem a wyjściem rachunek zmienia się razem z ceną, bo strona dolicza wynik otwartej pozycji z ceny zamknięcia świecy, po odjęciu prowizji, poślizgu i finansowania naliczonego do tej chwili. Dokładna kwota pojawia się w chwili zamknięcia. Szara linia to kup i trzymaj: 10 000 USD w złocie od pierwszej świecy okresu.</p>
+          <p>Obsunięcie na żywo liczone jest z rachunku po każdej świecy H1, więc łapie też wahania w ciągu dnia. Kafelek „Maks. obsunięcie” pochodzi z tabeli wyników, która liczy je z rachunku na koniec dnia, dlatego bywa płytszy.</p>
+        </div>
+        <div class="karta">
+          <h2>Ranking</h2>
+          <p>Każdy model ma wyniki w trzech okresach: walidacja 2025 (na niej wybierano punkt kontrolny agentów), rekonstrukcja 01–08.2026 (okres oglądany wcześniej) i nowe dane 09–11.2026 (ocenione raz, po zamrożeniu procedury). Kolejność liczona jest na okresie, który wybierzesz, więc model z pierwszego miejsca jest wybrany po fakcie. Kafelek „Na walidacji 2025” pokazuje, które miejsce ten sam model zajmował wtedy, gdy wybór był jeszcze uczciwy.</p>
+          <p>Agenci występują w dziesięciu wersjach (ziarna 0–9), bo wynik uczenia ze wzmocnieniem zależy od losowego startu.</p>
+        </div>
+        <div class="karta szeroka">
+          <h2>Modele</h2>
+          <dl class="modele-opis" id="modele-opis"></dl>
+        </div>
+        <div class="karta">
+          <h2>Zasady pozycji</h2>
+          <ul>
+            <li>Wejścia tylko między 9:00 a 19:00 czasu polskiego.</li>
+            <li>Stop 4 ATR, a w A-D1 2 ATR z wykresu dziennego. Cel 1,5 raza dalej niż stop.</li>
+            <li>Ryzyko 1% rachunku na transakcję, start z 10 000 USD w każdym okresie.</li>
+            <li>Domyślnie wyniki zawierają wszystkie koszty: spread z notowań, prowizję 0,01% obrotu za stronę, finansowanie 0,01% wartości pozycji za dobę i poślizg 0,10 USD na uncję. Przełącznik „Tylko spread” pokazuje scenariusz bazowy badania, w którym zostaje sam spread.</li>
+          </ul>
+        </div>
+        <div class="karta">
+          <h2>Dane</h2>
+          <p id="o-dane"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (v, m = 2) => v == null || !isFinite(v) ? "–" : v.toLocaleString("pl-PL", { minimumFractionDigits: m, maximumFractionDigits: m });
+const znak = (v, m = 2, j = "%") => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v), m) + j;
+const klasa = v => v > 0 ? "plus" : v < 0 ? "minus" : "";
+const p2 = n => String(n).padStart(2, "0");
+const data = t => { const d = new Date(t * 1000); return `${p2(d.getUTCDate())}.${p2(d.getUTCMonth() + 1)}.${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; };
+const dzien = t => data(t).slice(0, 10);
+const odmiana = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+// Czas polski (sekundy zegara ściennego) na UTC. Czas letni trwa od ostatniej
+// niedzieli marca do ostatniej niedzieli października.
+function naUTC(t) {
+  const r = new Date(t * 1000).getUTCFullYear();
+  const ostatniaNiedziela = m => Date.UTC(r, m + 1, -new Date(Date.UTC(r, m + 1, 0)).getUTCDay()) / 1000;
+  const lato = t >= ostatniaNiedziela(2) + 2 * 3600 && t < ostatniaNiedziela(9) + 3 * 3600;
+  return t - (lato ? 7200 : 3600);
+}
+// Wynik otwartej pozycji po świecy i, liczony tak jak wycena w silniku badania:
+// z poślizgiem przy wyjściu, prowizją za obie strony i finansowaniem za każde
+// przejście przez 22:00 UTC. W scenariuszu bazowym te koszty są zerowe.
+function wartoscPozycji(tr, i) {
+  const d = D.swiece.H1, K = KOSZTY[S.scen], cena = d.c[i] - tr.k * K.poslizg;
+  const doba = u => Math.floor((u - 22 * 3600) / 86400);
+  const doby = Math.max(0, doba(naUTC(d.t[i]) + 3600) - doba(naUTC(tr.we)));
+  return tr.k * (cena - tr.cw) * tr.wiel - K.prowizja * tr.wiel * (tr.cw + cena) - K.swap * doby * tr.wiel * tr.cw;
+}
+function zakresOkresu(okres = S.okres) {  // np. 01.09–13.11.2026
+  const o = D.okresy[okres];
+  return dzien(o.od).slice(0, 5) + "–" + dzien(o.do - 86400);
+}
+function indeks(czasy, t) {  // numer świecy, w której wypadła chwila t
+  if (t < czasy[0]) return -1;
+  let lo = 0, hi = czasy.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (czasy[m] <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+
+const OPISY = {
+  "A-H1": ["algorytm", "Kierunek z SMA(20) i SMA(200) na wykresie dziennym, wejście po przecięciu MACD z linią sygnału na H1. Główny algorytm badania."],
+  "A-D1": ["algorytm", "Wszystko na wykresie dziennym: kierunek ze średnich i przecięcie MACD na D1, stop 2 ATR z D1."],
+  "K-H1": ["algorytm", "Wejście po przecięciu MACD na H1, ale tylko gdy D1, H4, H1 i M15 pokazują ten sam kierunek."],
+  "K-M15": ["algorytm", "To samo co K-H1, tylko wyzwalaczem jest przecięcie MACD na M15."],
+  "V3": ["algorytm", "System wskaźnikowy z pierwszej części badania, w zamrożonej wersji V3."],
+  "trend D1": ["kontrola", "Wchodzi zawsze w kierunku średnich z D1, gdy nie ma pozycji, bez MACD. Pokazuje, ile daje sam kierunek."],
+  "N": ["agent PPO", "Agent PPO, który widzi cechy rynku i sygnały algorytmu, ale sam decyduje, kiedy i w którą stronę wejść."],
+  "N z maską tylko w ocenie": ["agent PPO", "Agent N uczony bez ograniczeń, któremu w ocenie wolno wejść tylko na sygnale A-H1."],
+  "N+A": ["agent PPO", "Hybryda: agent PPO przyjmuje albo odrzuca sygnały A-H1."],
+  "N+A kierunek": ["agent PPO", "Agent sam wybiera moment wejścia, ale wolno mu grać tylko w kierunku średnich z D1."],
+  "N+A na sygnałach K-H1": ["agent PPO", "Modele N+A, którym do oceny podano tylko sygnały K-H1, czyli pełną zgodność interwałów."],
+  "PPO bez nakarmienia": ["agent PPO", "Modele PPO z pierwszej części badania, bez cech i sygnałów algorytmu."],
+  "kup i trzymaj": ["odniesienie", "Złoto kupione za 10 000 USD na początku okresu i trzymane do końca."],
+};
+const SORT = { s: ["Sharpe", "wskaźnika Sharpe’a", 2, ""], z: ["Zwrot", "zwrotu", 2, "%"], dd: ["Obsunięcie", "obsunięcia", 2, "%"], ca: ["Calmar", "wskaźnika Calmara", 2, ""], so: ["Sortino", "wskaźnika Sortino", 2, ""] };
+const OKRESY_KROTKO = { walidacja: "2025", rekonstrukcja: "I–VIII 2026", nowe: "IX–XI 2026" };
+// Te same stawki co SCENARIUSZE w badanie_koncepcji.py: "koszty" to KOSZTY_DODATKOWE,
+// "bazowy" płaci tylko spread z notowań (jest już w cenach wejścia i wyjścia).
+const KOSZTY = { bazowy: { prowizja: 0, swap: 0, poslizg: 0 }, koszty: { prowizja: 0.0001, swap: 0.0001, poslizg: 0.1 } };
+const SCEN_OPIS = {
+  koszty: "Wyniki z pełnymi kosztami: spread z notowań, prowizja 0,01% obrotu za stronę, finansowanie 0,01% wartości pozycji za dobę i poślizg 0,10 USD na uncję.",
+  bazowy: "Wyniki tylko ze spreadem z notowań, bez prowizji, finansowania i poślizgu (scenariusz bazowy badania).",
+};
+const RODZAJE = { wszystkie: "Wszystkie", algorytm: "Algorytmy", agent: "Agenci" };
+const TEMPA = [1, 5, 20, 100];
+const IKONY = { graj: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>', pauza: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>' };
+const bezRuchu = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let D = null, MODEL = null, KUP = null;
+const S = { okres: "nowe", scen: "koszty", sort: "s", rodzaj: "wszystkie", szukaj: "", widok: "symulacja", tempo: 20 };
+const PAMIEC = "symulator.2";  // nowy klucz: wcześniej domyślny był scenariusz bez kosztów dodatkowych
+try { Object.assign(S, JSON.parse(localStorage.getItem(PAMIEC) || "{}")); } catch (e) {}
+function zapamietaj() { try { localStorage.setItem(PAMIEC, JSON.stringify({ okres: S.okres, scen: S.scen, sort: S.sort, rodzaj: S.rodzaj, tempo: S.tempo, model: MODEL && MODEL.id })); } catch (e) {} }
+
+const nazwaModelu = m => m.ziarno == null ? m.ramie : `${m.ramie}, model ${m.ziarno}`;
+const wynik = (m, okres = S.okres, scen = S.scen) => (m.wyniki[okres] || {})[scen] || null;
+function ranking(okres = S.okres, scen = S.scen, sort = S.sort) {
+  return D.modele.filter(m => wynik(m, okres, scen)).map(m => ({ m, w: wynik(m, okres, scen) }))
+    .sort((a, b) => {
+      const x = a.w[sort], y = b.w[sort];
+      if (x == null || y == null) return (x == null) - (y == null);
+      return y - x || (b.w.z || 0) - (a.w.z || 0);
+    }).map((r, i) => ({ ...r, miejsce: i + 1 }));
+}
+const wartoscSortu = (w, sort = S.sort) => { const [, , m, j] = SORT[sort]; return j ? znak(w[sort], m, j) : fmt(w[sort], m); };
+
+// --- wczytanie danych z postępem ----------------------------------------------
+async function wczytaj() {
+  const odp = await fetch("dane.json", { cache: "no-cache" });
+  if (!odp.ok) throw new Error("HTTP " + odp.status);
+  if (!odp.body || !odp.body.getReader) return odp.json();
+  const czytnik = odp.body.getReader(), kawalki = [];
+  let ile = 0;
+  for (;;) {
+    const { done, value } = await czytnik.read();
+    if (done) break;
+    kawalki.push(value); ile += value.length;
+    $("postep").textContent = `Pobrano ${fmt(ile / 1e6, 1)} MB z około 3,6 MB`;
+  }
+  const bajty = new Uint8Array(ile);
+  let o = 0;
+  for (const k of kawalki) { bajty.set(k, o); o += k.length; }
+  return JSON.parse(new TextDecoder().decode(bajty));
+}
+
+// --- wspólne ustawienia wykresów -------------------------------------------------
+function opcje(osCzasu = true) {
+  return {
+    autoSize: true,
+    layout: { background: { type: "solid", color: css("--card") }, textColor: css("--ink2"), fontFamily: css("--font"), fontSize: 12 },
+    grid: { vertLines: { visible: false }, horzLines: { color: css("--grid") } },
+    rightPriceScale: { borderVisible: false, minimumWidth: 78 },
+    timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, visible: osCzasu },
+    crosshair: { mode: 0 },
+    handleScale: { axisPressedMouseMove: false },
+    localization: { locale: "pl-PL", dateFormat: "dd.MM.yyyy", priceFormatter: p => fmt(p) },
+  };
+}
+function synchronizuj(wykresy) {
+  let blokada = false;
+  for (const a of wykresy) a.timeScale().subscribeVisibleLogicalRangeChange(r => {
+    if (blokada || !r) return;
+    blokada = true; for (const b of wykresy) if (b !== a) b.timeScale().setVisibleLogicalRange(r); blokada = false;
+  });
+}
+function zestaw(idCen, idMacd, osCen) {
+  const w = LightweightCharts.createChart($(idCen), opcje(osCen)), m = LightweightCharts.createChart($(idMacd), opcje(!osCen ? false : true));
+  const z = {
+    w, m, wykresy: [w, m],
+    swiece: w.addCandlestickSeries({ borderVisible: true, priceLineVisible: true, priceLineStyle: 2 }),
+    sma20: w.addLineSeries({ lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+    sma200: w.addLineSeries({ lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+    hist: m.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false }),
+    macd: m.addLineSeries({ lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
+    sig: m.addLineSeries({ lineWidth: 2, priceLineVisible: false, lastValueVisible: false }),
+  };
+  return z;
+}
+function koloruj(z) {
+  for (const w of z.wykresy) w.applyOptions(opcje(w.options().timeScale.visible));
+  // Świece wzrostowe puste, spadkowe pełne: kierunek widać także bez rozróżniania kolorów.
+  z.swiece.applyOptions({ upColor: "rgba(0,0,0,0)", downColor: css("--red"), borderUpColor: css("--green"), borderDownColor: css("--red"), wickUpColor: css("--green"), wickDownColor: css("--red"), priceLineColor: css("--ink2") });
+  z.sma20.applyOptions({ color: css("--tint") }); z.sma200.applyOptions({ color: css("--orange") });
+  z.macd.applyOptions({ color: css("--tint") }); z.sig.applyOptions({ color: css("--orange") });
+}
+const punkt = (d, i) => ({ time: d.t[i], open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i] });
+const linia = (d, k, i) => d[k][i] == null ? { time: d.t[i] } : { time: d.t[i], value: d[k][i] };
+const slupek = (d, i) => d.hist[i] == null ? { time: d.t[i] } : { time: d.t[i], value: d.hist[i], color: (d.hist[i] >= 0 ? css("--green") : css("--red")) + "88" };
+function wypelnij(z, d, od, doI) {
+  const r = Array.from({ length: Math.max(0, doI - od) }, (_, k) => k + od);
+  z.swiece.setData(r.map(i => punkt(d, i)));
+  z.sma20.setData(r.map(i => linia(d, "sma20", i))); z.sma200.setData(r.map(i => linia(d, "sma200", i)));
+  z.hist.setData(r.map(i => slupek(d, i)));
+  z.macd.setData(r.map(i => linia(d, "macd", i))); z.sig.setData(r.map(i => linia(d, "sig", i)));
+}
+function dopisz(z, d, i) {
+  z.swiece.update(punkt(d, i));
+  z.hist.update(slupek(d, i)); z.macd.update(linia(d, "macd", i)); z.sig.update(linia(d, "sig", i));
+}
+
+// --- ranking (panel boczny) ---------------------------------------------------------
+function iskra(punkty) {
+  if (!punkty || punkty.length < 2) return '<svg viewBox="0 0 60 28" aria-hidden="true"></svg>';
+  const min = Math.min(...punkty, 10000), max = Math.max(...punkty, 10000), y = v => 26 - (v - min) / ((max - min) || 1) * 24;
+  const sciezka = punkty.map((v, i) => `${i ? "L" : "M"}${(i / (punkty.length - 1) * 60).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+  return `<svg viewBox="0 0 60 28" aria-hidden="true"><line x1="0" x2="60" y1="${y(10000).toFixed(1)}" y2="${y(10000).toFixed(1)}"/><path class="${punkty[punkty.length - 1] >= 10000 ? "gora" : "dol"}" d="${sciezka}"/></svg>`;
+}
+function rysujRanking() {
+  const r = ranking(), q = S.szukaj.trim().toLowerCase();
+  const widoczne = r.filter(x => (S.rodzaj === "wszystkie" || x.m.rodzina === S.rodzaj || (S.rodzaj === "algorytm" && x.m.rodzina === "odniesienie"))
+    && (!q || nazwaModelu(x.m).toLowerCase().includes(q) || OPISY[x.m.ramie][0].includes(q)));
+  $("ile").textContent = `${r.length} ${odmiana(r.length, "model", "modele", "modeli")}`;
+  $("lista").innerHTML = widoczne.length ? widoczne.map(({ m, w, miejsce }) => {
+    const v = w[S.sort], pig = S.sort === "dd" ? "" : klasa(v);
+    return `<li><button type="button" class="wiersz" data-id="${esc(m.id)}" aria-current="${m === MODEL}">` +
+      `<span class="miejsce">${miejsce}</span><span><b>${esc(m.ramie)}${m.ziarno == null ? "" : ` · ${m.ziarno}`}</b><small>${esc(OPISY[m.ramie][0])} · ${w.n || 0} tr.</small></span>` +
+      `${iskra((m.krzywe[S.okres] || {})[S.scen])}<span class="pigulka ${pig}">${wartoscSortu(w)}</span></button></li>`;
+  }).join("") : '<li class="pusto">Żaden model nie pasuje do wyszukiwania.</li>';
+}
+$("lista").addEventListener("click", e => { const b = e.target.closest(".wiersz"); if (b) { wybierzModel(b.dataset.id); zamknijArkusz(); } });
+$("lista").addEventListener("keydown", e => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const wiersze = [...document.querySelectorAll(".wiersz")], i = wiersze.indexOf(document.activeElement);
+  const cel = wiersze[i + (e.key === "ArrowDown" ? 1 : -1)];
+  if (cel) { e.preventDefault(); cel.focus(); wybierzModel(cel.dataset.id); }
+});
+function segment(id, wartosci, aktualna, naZmiane) {
+  const s = $(id);
+  s.innerHTML = Object.entries(wartosci).map(([k, opis]) => `<button type="button" id="${id}-${k}" data-k="${k}" aria-pressed="${k === String(aktualna)}">${opis}</button>`).join("");
+  s.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of s.children) x.setAttribute("aria-pressed", String(x === b));
+    naZmiane(b.dataset.k);
+  });
+}
+
+// --- model: nagłówek i kafle ------------------------------------------------------
+function pokazModel() {
+  const m = MODEL, w = wynik(m), r = ranking(), miejsce = (r.find(x => x.m === m) || {}).miejsce;
+  const bh = wynik(KUP);
+  $("m-nazwa").textContent = nazwaModelu(m);
+  $("m-opis").textContent = OPISY[m.ramie][1];
+  $("m-miejsce").textContent = miejsce ? miejsce + "." : "–";
+  $("m-miejsce-opis").innerHTML = `miejsce z ${r.length}<br>według ${SORT[S.sort][1]}`;
+  const kafel = (tytul, wartosc, pod, k = "") => `<div class="kafel"><span>${tytul}</span><strong class="liczba ${k}">${wartosc}</strong><small>${pod}</small></div>`;
+  let ostatni;
+  if (S.okres !== "walidacja") {
+    const rw = ranking("walidacja"), mw = rw.find(x => x.m === m);
+    ostatni = kafel("Na walidacji 2025", mw ? mw.miejsce + "." : "–", mw ? `z ${rw.length}, ${SORT[S.sort][0]} ${wartoscSortu(mw.w)}` : "brak wyniku");
+  } else ostatni = kafel("Kapitał końcowy", fmt(w.k, 0) + " USD", `start 10 000 USD`);
+  $("kafle").innerHTML =
+    kafel(`Zwrot ${zakresOkresu()}`, znak(w.z), m === KUP ? "start 10 000 USD" : `kup i trzymaj ${znak(bh && bh.z)}`, klasa(w.z)) +
+    kafel("Sharpe", fmt(w.s), `Sortino ${fmt(w.so)}`) +
+    kafel("Maks. obsunięcie", znak(w.dd), `z rachunku na koniec dnia · Calmar ${fmt(w.ca)}`) +
+    kafel("Transakcje", String(w.n || 0), w.n ? `zyskownych ${fmt(w.w, 0)}%` : "brak wejść w tym okresie") +
+    ostatni;
+  $("m-scen").textContent = SCEN_OPIS[S.scen];
+  $("r-tr-opis").textContent = `Transakcje: ${nazwaModelu(m)}`;
+}
+
+// --- symulacja ----------------------------------------------------------------------
+let SW = null;  // wykresy symulacji
+const SIM = { start: 0, koniec: 0, baza: 0, i: 0, tr: [], wej: {}, wyj: {}, eq: null, bh: null, gra: false, raf: 0, ost: 0, akum: 0, czekaj: 0,
+              znaczniki: [], linie: [], poz: null, liczba: 0, sumaR: 0, cele: 0, dziennik: [] };
+function przygotujWykresySymulacji() {
+  SW = zestaw("s-cena", "s-macd", false);
+  const k = LightweightCharts.createChart($("s-kapital"), opcje(true));
+  SW.k = k; SW.wykresy.push(k);
+  SW.bhS = k.addLineSeries({ lineWidth: 2, lineStyle: 0, priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false });
+  SW.eqS = k.addAreaSeries({ lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
+  SW.sma20.applyOptions({ visible: false }); SW.sma200.applyOptions({ visible: false });  // kierunek A-H1 bierze z D1, średnie H1 tylko by myliły
+  synchronizuj(SW.wykresy);
+  SW.w.subscribeCrosshairMove(p => legendaSymulacji(p && p.logical != null ? SIM.baza + Math.round(p.logical) : null));
+  SW.k.subscribeCrosshairMove(p => legendaKapitalu(p && p.logical != null ? SIM.baza + Math.round(p.logical) : null));
+}
+function kolorujSymulacje() {
+  koloruj(SW);
+  const t = css("--tint");
+  SW.eqS.applyOptions({ lineColor: t, topColor: t + "40", bottomColor: t + "05" });
+  SW.bhS.applyOptions({ color: css("--bh") });
+}
+function przygotujSymulacje() {
+  zatrzymaj();
+  const d = D.swiece.H1, o = D.okresy[S.okres];
+  SIM.start = d.t.findIndex(t => t >= o.od);
+  const k = d.t.findIndex(t => t >= o.do);
+  SIM.koniec = k < 0 ? d.t.length : k;
+  SIM.baza = Math.max(0, SIM.start - 100);
+  SIM.tr = ((D.transakcje[MODEL.id] || {})[S.okres + "|" + S.scen] || []).map(a =>
+    ({ we: a[0], wy: a[1], k: a[2], cw: a[3], cy: a[4], sl: a[5], tp: a[6], r: a[7], kap: a[8], powod: a[9], wiel: a[10] }));
+  SIM.wej = {}; SIM.wyj = {};
+  for (const tr of SIM.tr) {
+    tr.ei = Math.max(indeks(d.t, tr.we), SIM.start);
+    tr.xi = Math.min(Math.max(indeks(d.t, tr.wy), tr.ei), SIM.koniec - 1);
+    (SIM.wej[tr.ei] = SIM.wej[tr.ei] || []).push(tr);
+    (SIM.wyj[tr.xi] = SIM.wyj[tr.xi] || []).push(tr);
+  }
+  // Rachunek po każdej świecy: kapitał po ostatniej zamkniętej transakcji
+  // plus wynik otwartej pozycji liczony z ceny zamknięcia świecy.
+  const n = SIM.koniec - SIM.start, o0 = d.o[SIM.start];
+  SIM.eq = new Float64Array(n); SIM.bh = new Float64Array(n); SIM.zamk = new Float64Array(n); SIM.dd = new Float64Array(n);
+  let kap = 10000, otw = null, szczyt = 10000, dd = 0;
+  for (let i = SIM.start; i < SIM.koniec; i++) {
+    for (const tr of SIM.wyj[i] || []) if (tr.ei < i) { kap = tr.kap; otw = null; }
+    for (const tr of SIM.wej[i] || []) { if (tr.xi === i) kap = tr.kap; else otw = tr; }
+    SIM.bh[i - SIM.start] = 10000 * d.c[i] / o0;
+    SIM.eq[i - SIM.start] = MODEL === KUP ? SIM.bh[i - SIM.start] : kap + (otw ? wartoscPozycji(otw, i) : 0);
+    SIM.zamk[i - SIM.start] = MODEL === KUP ? 10000 : kap;
+    // Obsunięcie do tej chwili: najgłębszy spadek rachunku od jego dotychczasowego szczytu.
+    szczyt = Math.max(szczyt, SIM.eq[i - SIM.start]);
+    dd = Math.min(dd, (SIM.eq[i - SIM.start] / szczyt - 1) * 100);
+    SIM.dd[i - SIM.start] = dd;
+  }
+  const s = $("s-suwak");
+  s.min = SIM.start; s.max = SIM.koniec;
+  $("s-od").textContent = dzien(d.t[SIM.start]); $("s-do").textContent = dzien(d.t[SIM.koniec - 1]);
+  SW.bhS.applyOptions({ visible: MODEL !== KUP });
+  rysujTabele();
+  przewinDo(SIM.start);
+}
+function znacznikWejscia(tr) {
+  const d = D.swiece.H1;
+  return { time: d.t[tr.ei], position: tr.k > 0 ? "belowBar" : "aboveBar", color: css("--tint"), shape: tr.k > 0 ? "arrowUp" : "arrowDown", size: 1.4 };
+}
+function znacznikWyjscia(tr) {
+  return { time: D.swiece.H1.t[tr.xi], position: "inBar", color: tr.r > 0 ? css("--green") : css("--red"), shape: "circle", size: 0.9 };
+}
+const opisPowodu = p => p === 1 ? "na celu" : p === 0 ? "na stopie" : "na końcu okresu";
+function wpisOtwarcia(tr) { return { t: tr.we, h: `Otwarcie: <b>${tr.k > 0 ? "kupno" : "sprzedaż"}</b> po ${fmt(tr.cw)}, stop ${fmt(tr.sl)}, cel ${fmt(tr.tp)}.` }; }
+function wpisZamkniecia(tr) { return { t: tr.wy, h: `Zamknięcie ${opisPowodu(tr.powod)} po ${fmt(tr.cy)}: <b class="${klasa(tr.r)}">${znak(tr.r, 2, "R")}</b>, rachunek ${fmt(tr.kap)} USD.` }; }
+function ustawLinie() {
+  for (const l of SIM.linie) SW.swiece.removePriceLine(l);
+  SIM.linie = [];
+  const tr = SIM.poz; if (!tr) return;
+  const styl = LightweightCharts.LineStyle.Dashed;
+  SIM.linie = [
+    SW.swiece.createPriceLine({ price: tr.cw, color: css("--tint"), lineWidth: 1, lineStyle: styl, title: "wejście" }),
+    SW.swiece.createPriceLine({ price: tr.sl, color: css("--red"), lineWidth: 1, lineStyle: styl, title: "stop" }),
+    SW.swiece.createPriceLine({ price: tr.tp, color: css("--green"), lineWidth: 1, lineStyle: styl, title: "cel" }),
+  ];
+}
+function rysujDziennik() {
+  $("s-dziennik").innerHTML = SIM.dziennik.slice(-150).reverse().map(x => `<li><time>${data(x.t)}</time>${x.h}</li>`).join("");
+}
+// Odbudowuje cały stan tak, jakby symulacja doszła do świecy j (bez niej).
+function przewinDo(j) {
+  const d = D.swiece.H1;
+  SIM.i = Math.min(Math.max(j, SIM.start), SIM.koniec);
+  wypelnij(SW, d, SIM.baza, SIM.i);
+  const os = Array.from({ length: SIM.i - SIM.baza }, (_, k) => k + SIM.baza);
+  SW.eqS.setData(os.map(i => i < SIM.start ? { time: d.t[i] } : { time: d.t[i], value: SIM.eq[i - SIM.start] }));
+  SW.bhS.setData(os.map(i => i < SIM.start ? { time: d.t[i] } : { time: d.t[i], value: SIM.bh[i - SIM.start] }));
+  Object.assign(SIM, { znaczniki: [], poz: null, liczba: 0, sumaR: 0, cele: 0 });
+  SIM.dziennik = [{ t: d.t[SIM.start], h: `Start: ${esc(D.okresy[S.okres].opis)}, rachunek 10 000,00 USD.` }];
+  if (!SIM.tr.length && MODEL !== KUP) SIM.dziennik.push({ t: d.t[SIM.start], h: "Ten model nie otworzył w tym okresie żadnej pozycji." });
+  for (const tr of SIM.tr) {
+    if (tr.ei >= SIM.i) break;
+    SIM.znaczniki.push(znacznikWejscia(tr)); SIM.dziennik.push(wpisOtwarcia(tr));
+    if (tr.xi < SIM.i) {
+      SIM.znaczniki.push(znacznikWyjscia(tr)); SIM.dziennik.push(wpisZamkniecia(tr));
+      SIM.liczba += 1; SIM.sumaR += tr.r; if (tr.powod === 1) SIM.cele += 1;
+    } else SIM.poz = tr;
+  }
+  SW.swiece.setMarkers(SIM.znaczniki.slice().sort((a, b) => a.time - b.time));
+  ustawLinie(); rysujDziennik(); pokazOstatnie(); pokazStan();
+}
+function krok() {
+  const d = D.swiece.H1, i = SIM.i;
+  if (i >= SIM.koniec) return false;
+  dopisz(SW, d, i);
+  SW.eqS.update({ time: d.t[i], value: SIM.eq[i - SIM.start] });
+  SW.bhS.update({ time: d.t[i], value: SIM.bh[i - SIM.start] });
+  const wej = SIM.wej[i] || [], wyj = SIM.wyj[i] || [], nowe = [];
+  const zamknij = tr => { SIM.znaczniki.push(znacznikWyjscia(tr)); nowe.push(wpisZamkniecia(tr)); SIM.poz = null; SIM.liczba += 1; SIM.sumaR += tr.r; if (tr.powod === 1) SIM.cele += 1; };
+  for (const tr of wyj) if (tr.ei < i) zamknij(tr);
+  for (const tr of wej) { SIM.znaczniki.push(znacznikWejscia(tr)); nowe.push(wpisOtwarcia(tr)); SIM.poz = tr; if (tr.xi === i) zamknij(tr); }
+  if (nowe.length) {
+    SW.swiece.setMarkers(SIM.znaczniki.slice().sort((a, b) => a.time - b.time));
+    ustawLinie();
+    SIM.dziennik.push(...nowe); rysujDziennik();
+  }
+  SIM.i += 1;
+  return wej.length > 0;
+}
+// Zakres widoku ustawiany od razu i jeszcze raz w następnej klatce: po setData
+// (przewinięcie suwakiem) wykres przelicza świece dopiero przy rysowaniu, więc
+// sam pierwszy zakres potrafi zostać przycięty i świece lądują w lewej części.
+function pokazOstatnie() {
+  const n = SIM.i - SIM.baza, zakres = { from: n - 150, to: n + 4 };
+  for (const w of SW.wykresy) w.timeScale().setVisibleLogicalRange(zakres);
+  cancelAnimationFrame(SIM.rafZakres);
+  SIM.rafZakres = requestAnimationFrame(() => { for (const w of SW.wykresy) w.timeScale().setVisibleLogicalRange(zakres); });
+}
+function pokazStan() {
+  const d = D.swiece.H1, i = Math.max(SIM.i - 1, SIM.start), k = i - SIM.start;
+  const eq = SIM.i > SIM.start ? SIM.eq[k] : 10000, bh = SIM.i > SIM.start ? SIM.bh[k] : 10000, zm = (eq / 10000 - 1) * 100;
+  const ruszyla = SIM.i > SIM.start, zamk = ruszyla ? SIM.zamk[k] : 10000, wynik = eq - 10000, otwarta = eq - zamk;
+  $("s-czas").textContent = ruszyla ? `Wynik na żywo, ${data(d.t[i])}` : `Wynik na starcie, ${dzien(d.t[SIM.start])}`;
+  $("s-czas").textContent += S.scen === "koszty" ? " · z pełnymi kosztami" : " · tylko spread";
+  const w = $("s-rachunek");
+  w.className = klasa(wynik);
+  w.innerHTML = `${znak(wynik, 2, " USD")}<em>${znak(zm)}</em>`;
+  $("s-rozbicie").innerHTML = `rachunek <b>${fmt(eq)} USD</b>` + (MODEL === KUP ? "" :
+    ` · zamknięte transakcje <b class="${klasa(zamk - 10000)}">${znak(zamk - 10000, 2, " USD")}</b> · otwarta pozycja ` +
+    (SIM.poz ? `<b class="${klasa(otwarta)}">${znak(otwarta, 2, " USD")}</b>` : "<b>brak</b>"));
+  $("s-bh").textContent = MODEL === KUP ? "" : `kup i trzymaj w tej chwili: ${znak(bh - 10000, 2, " USD")} (${znak((bh / 10000 - 1) * 100)})`;
+  const s = $("s-suwak"); s.value = SIM.i;
+  s.style.setProperty("--p", ((SIM.i - SIM.start) / Math.max(1, SIM.koniec - SIM.start) * 100).toFixed(2) + "%");
+  const p = $("s-pozycja"), tr = SIM.poz;
+  p.dataset.k = tr ? tr.k : 0;
+  if (MODEL === KUP) p.innerHTML = `<b>Złoto trzymane od początku okresu</b><span>kupione po ${fmt(d.o[SIM.start])}</span>`;
+  else if (tr) {
+    const zysk = wartoscPozycji(tr, i), ryzyko = Math.abs(tr.cw - tr.sl) * tr.wiel;
+    p.innerHTML = `<b>${tr.k > 0 ? "Pozycja długa" : "Pozycja krótka"} od ${fmt(tr.cw)}</b><span>stop ${fmt(tr.sl)} · cel ${fmt(tr.tp)}</span>` +
+      `<span>teraz <b class="${klasa(zysk)}">${znak(zysk / ryzyko, 2, "R")}</b> (${znak(zysk, 2, " USD")})</span>`;
+  } else p.innerHTML = `<b>Brak otwartej pozycji</b><span>${SIM.tr.length ? "Model czeka na sygnał." : "W tym okresie model nie handlował."}</span>`;
+  const dd = ruszyla ? SIM.dd[k] : 0;
+  $("s-staty").innerHTML = `<dt>Obsunięcie do tej chwili<br><small>liczone co godzinę</small></dt><dd class="${klasa(dd)}">${znak(dd)}</dd>` + (MODEL === KUP ? "" :
+    `<dt>Zamknięte transakcje</dt><dd>${SIM.liczba} z ${SIM.tr.length}</dd><dt>Na celu</dt><dd>${SIM.cele}</dd><dt>Suma wyników</dt><dd class="${klasa(SIM.sumaR)}">${SIM.liczba ? znak(SIM.sumaR, 2, "R") : "0R"}</dd>`);
+  legendaSymulacji(null); legendaKapitalu(null);
+}
+function legendaSymulacji(i) {
+  const d = D.swiece.H1;
+  if (i == null || i < SIM.baza || i >= SIM.i) i = SIM.i - 1;
+  if (i < 0) return;
+  $("s-legenda").innerHTML = `<span><b>H1</b> ${data(d.t[i])}</span><span>O <b>${fmt(d.o[i])}</b></span><span>H <b>${fmt(d.h[i])}</b></span><span>L <b>${fmt(d.l[i])}</b></span><span>C <b>${fmt(d.c[i])}</b></span><span>MACD <b>${fmt(d.macd[i])}</b></span><span>sygnał <b>${fmt(d.sig[i])}</b></span>`;
+}
+function legendaKapitalu(i) {
+  if (i == null || i < SIM.start || i >= SIM.i) i = SIM.i - 1;
+  const k = i - SIM.start, ok = k >= 0;
+  const model = `<span><i style="background:var(--tint)"></i>${esc(nazwaModelu(MODEL))} <b>${ok ? fmt(SIM.eq[k]) : "10 000,00"} USD</b></span>`;
+  const bh = MODEL === KUP ? "" : `<span><i style="background:var(--bh)"></i>kup i trzymaj <b>${ok ? fmt(SIM.bh[k]) : "10 000,00"} USD</b></span>`;
+  $("s-legenda-kapital").innerHTML = model + bh;
+}
+function petla(ts) {
+  if (!SIM.gra) return;
+  SIM.akum += Math.min(Math.max(ts - SIM.ost, 0), 250) * S.tempo / 1000; SIM.ost = ts;
+  let n = Math.floor(SIM.akum);
+  SIM.akum -= n;
+  if (n > 0) { while (n-- > 0 && SIM.i < SIM.koniec) krok(); pokazOstatnie(); pokazStan(); }
+  if (SIM.i >= SIM.koniec) { koniecOkresu(); return; }
+  SIM.raf = requestAnimationFrame(petla);
+}
+function ikona() { const b = $("s-graj"); b.innerHTML = SIM.gra ? IKONY.pauza : IKONY.graj; b.setAttribute("aria-label", SIM.gra ? "Pauza" : "Odtwarzaj"); }
+function graj() {
+  clearTimeout(SIM.czekaj);
+  if (SIM.i >= SIM.koniec) przewinDo(SIM.start);
+  SIM.gra = true; SIM.ost = performance.now(); SIM.akum = 0; ikona();
+  SIM.raf = requestAnimationFrame(petla);
+}
+function zatrzymaj() { SIM.gra = false; cancelAnimationFrame(SIM.raf); clearTimeout(SIM.czekaj); if ($("s-graj")) ikona(); }
+function koniecOkresu(petlaDozwolona = true) {
+  SIM.gra = false; ikona();
+  const w = SIM.eq[SIM.eq.length - 1];
+  SIM.dziennik.push({ t: D.swiece.H1.t[SIM.koniec - 1], h: `Koniec okresu: rachunek <b>${fmt(w)} USD</b> (<span class="${klasa(w - 10000)}">${znak((w / 10000 - 1) * 100)}</span>).` });
+  rysujDziennik();
+  if (petlaDozwolona && $("s-petla").checked && S.widok === "symulacja") SIM.czekaj = setTimeout(() => { przewinDo(SIM.start); graj(); }, 4000);
+}
+$("s-graj").addEventListener("click", () => SIM.gra ? zatrzymaj() : graj());
+$("s-reset").addEventListener("click", () => { const gralo = SIM.gra; zatrzymaj(); przewinDo(SIM.start); if (gralo) graj(); });
+$("s-nastepna").addEventListener("click", () => {
+  zatrzymaj();
+  let otwarta = false;
+  while (!otwarta && SIM.i < SIM.koniec) otwarta = krok();
+  pokazOstatnie(); pokazStan();
+  if (SIM.i >= SIM.koniec) koniecOkresu(false);
+});
+$("s-suwak").addEventListener("input", e => { zatrzymaj(); przewinDo(Number(e.target.value)); });
+
+function rysujTabele() {
+  const tr = SIM.tr;
+  $("t-ile").textContent = MODEL === KUP ? "odniesienie bez transakcji" : `${tr.length} ${odmiana(tr.length, "transakcja", "transakcje", "transakcji")}, ${esc(D.okresy[S.okres].opis)}`;
+  $("t-lista").innerHTML = tr.length ? tr.map((t, n) =>
+    `<tr tabindex="0" data-n="${n}"><td>${data(t.we)}</td><td class="l">${t.k > 0 ? "długa" : "krótka"}</td><td>${fmt(t.cw)}</td><td>${fmt(t.sl)}</td><td>${fmt(t.tp)}</td><td>${data(t.wy)}</td><td class="l">${opisPowodu(t.powod)}</td><td class="${klasa(t.r)}">${znak(t.r, 2, "R")}</td><td>${fmt(t.kap)}</td></tr>`).join("")
+    : `<tr><td colspan="9" class="l szary" style="cursor:default">Brak transakcji w tym okresie.</td></tr>`;
+}
+function doTransakcji(e) {
+  const w = e.target.closest("tr[data-n]");
+  if (!w || (e.type === "keydown" && e.key !== "Enter")) return;
+  const tr = SIM.tr[Number(w.dataset.n)];
+  zatrzymaj(); przewinDo(tr.ei + 1);
+  document.querySelector(".odtwarzacz").scrollIntoView({ behavior: bezRuchu ? "auto" : "smooth", block: "start" });
+}
+$("t-lista").addEventListener("click", doTransakcji); $("t-lista").addEventListener("keydown", doTransakcji);
+
+// --- widok Rynek ------------------------------------------------------------------
+let RW = null, interwal = "H1";
+const INTERWALY = ["D1", "H4", "H1", "M15"], OPIS_STANU = { 1: "wzrost", "-1": "spadek", 0: "bez kierunku" };
+function przygotujRynek() {
+  RW = zestaw("r-wykres", "r-macd", true);
+  RW.stan = RW.w.addHistogramSeries({ priceScaleId: "stan", priceLineVisible: false, lastValueVisible: false });
+  RW.w.priceScale("stan").applyOptions({ scaleMargins: { top: 0.965, bottom: 0 }, visible: false });
+  synchronizuj(RW.wykresy);
+  RW.w.subscribeCrosshairMove(p => legendaRynku(p && p.logical != null ? Math.round(p.logical) : null));
+  const stany = INTERWALY.map(n => D.stany[n].stan), pelna = stany.every(v => v === stany[0] && v !== 0), ile = v => stany.filter(s => s === v).length;
+  const w = $("werdykt");
+  w.dataset.stan = pelna ? stany[0] : 0;
+  w.innerHTML = pelna ? `<strong>Wszystkie cztery interwały: ${OPIS_STANU[stany[0]]}</strong><span>Taki układ jest warunkiem wejścia K-H1 i K-M15.</span>`
+    : `<strong>Interwały się różnią</strong><span>spadek: ${ile(-1)}, wzrost: ${ile(1)}, bez kierunku: ${ile(0)}. Modele K-H1 i K-M15 czekają na zgodność.</span>`;
+  $("interwaly").innerHTML = INTERWALY.map(n => {
+    const s = D.stany[n], syg = D.swiece[n].syg[D.swiece[n].syg.length - 1];
+    return `<button type="button" class="interwal" id="interwal-${n}" data-n="${n}"><span class="gora"><b>${n}</b><span class="stan" data-s="${s.stan}">${OPIS_STANU[s.stan]}</span></span>` +
+      `<dl class="statystyki"><dt>Średnie</dt><dd class="${s.trend > 0 ? "plus" : "minus"}">SMA20 ${s.trend > 0 ? "nad" : "pod"} SMA200</dd><dt>MACD</dt><dd class="${s.ped > 0 ? "plus" : "minus"}">${s.ped > 0 ? "nad" : "pod"} sygnałem</dd>` +
+      `<dt>Ostatni sygnał</dt><dd>${syg ? `<span class="${syg[1] > 0 ? "plus" : "minus"}">${syg[1] > 0 ? "kupno" : "sprzedaż"}</span> ${n === "D1" || n === "H4" ? dzien(syg[0]).slice(0, 5) : data(syg[0]).slice(0, 5) + data(syg[0]).slice(10)}` : "–"}</dd></dl></button>`;
+  }).join("");
+  $("interwaly").addEventListener("click", e => { const b = e.target.closest(".interwal"); if (b) wybierzInterwal(b.dataset.n); });
+  segment("r-interwal", Object.fromEntries(INTERWALY.map(n => [n, n])), interwal, wybierzInterwal);
+  $("r-sygnaly").addEventListener("change", znacznikiRynku); $("r-transakcje").addEventListener("change", znacznikiRynku);
+}
+function wybierzInterwal(n, przewin = true) {
+  interwal = n;
+  for (const b of $("r-interwal").children) b.setAttribute("aria-pressed", String(b.dataset.k === n));
+  for (const b of document.querySelectorAll(".interwal")) b.setAttribute("aria-pressed", String(b.dataset.n === n));
+  daneRynku(przewin);
+}
+function daneRynku(przewin = true) {
+  const d = D.swiece[interwal], kol = { 1: css("--green"), "-1": css("--red"), 0: css("--sep") };
+  wypelnij(RW, d, 0, d.t.length);
+  RW.stan.setData(d.t.map((t, i) => ({ time: t, value: 1, color: kol[d.stan[i]] })));
+  znacznikiRynku();
+  if (przewin) { const ile = { D1: 260, H4: 300, H1: 400, M15: 400 }[interwal]; RW.w.timeScale().setVisibleLogicalRange({ from: d.t.length - ile, to: d.t.length + 5 }); }
+  legendaRynku(null);
+}
+function znacznikiRynku() {
+  if (!RW || !MODEL) return;
+  const d = D.swiece[interwal], z = [];
+  if ($("r-sygnaly").checked) for (const [t, k] of d.syg) z.push({ time: t, position: k > 0 ? "belowBar" : "aboveBar", color: k > 0 ? css("--green") : css("--red"), shape: k > 0 ? "arrowUp" : "arrowDown", size: 0.6 });
+  if ($("r-transakcje").checked) for (const okres of Object.keys(D.okresy)) for (const a of (D.transakcje[MODEL.id] || {})[okres + "|" + S.scen] || []) {
+    const x = indeks(d.t, a[0]); if (x < 0) continue;
+    z.push({ time: d.t[x], position: a[2] > 0 ? "belowBar" : "aboveBar", color: css("--tint"), shape: a[2] > 0 ? "arrowUp" : "arrowDown", size: 1.3 });
+    const y = indeks(d.t, a[1]); if (y >= 0) z.push({ time: d.t[y], position: "inBar", color: a[7] > 0 ? css("--green") : css("--red"), shape: "circle", size: 0.7 });
+  }
+  RW.swiece.setMarkers(z.sort((a, b) => a.time - b.time));
+}
+function legendaRynku(i) {
+  const d = D.swiece[interwal];
+  if (i == null || i < 0 || i >= d.t.length) i = d.t.length - 1;
+  $("r-legenda").innerHTML = `<span><b>${interwal}</b> ${data(d.t[i])}</span><span>O <b>${fmt(d.o[i])}</b></span><span>H <b>${fmt(d.h[i])}</b></span><span>L <b>${fmt(d.l[i])}</b></span><span>C <b>${fmt(d.c[i])}</b></span>` +
+    `<span><i style="background:var(--tint)"></i>SMA20 <b>${fmt(d.sma20[i])}</b></span><span><i style="background:var(--orange)"></i>SMA200 <b>${fmt(d.sma200[i])}</b></span><span><b>${OPIS_STANU[d.stan[i]]}</b></span>`;
+}
+
+// --- wybór modelu, okresu, widoku -----------------------------------------------------
+function wybierzModel(id, graj_ = !bezRuchu) {
+  MODEL = D.modele.find(m => m.id === id) || ranking()[0].m;
+  for (const b of document.querySelectorAll(".wiersz")) b.setAttribute("aria-current", String(b.dataset.id === MODEL.id));
+  pokazModel(); przygotujSymulacje(); znacznikiRynku(); zapamietaj();
+  if (graj_ && S.widok === "symulacja") graj();
+}
+function zmienFiltr() {
+  zapamietaj(); rysujRanking();
+  if (MODEL) { const gralo = SIM.gra; pokazModel(); przygotujSymulacje(); znacznikiRynku(); if (gralo) graj(); }
+}
+const WIDOKI = ["symulacja", "rynek", "opis"];
+function pokazWidok(w) {
+  if (!WIDOKI.includes(w)) w = "symulacja";
+  S.widok = w;
+  for (const v of WIDOKI) { $("widok-" + v).hidden = v !== w; $("zakladka-" + v).setAttribute("aria-selected", String(v === w)); }
+  if (w === "symulacja") requestAnimationFrame(pokazOstatnie); else zatrzymaj();
+  if (w === "rynek" && RW) requestAnimationFrame(() => daneRynku(false));
+  try { if (location.hash !== "#" + w) history.replaceState(null, "", "#" + w); } catch (e) {}
+}
+$("widoki").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pokazWidok(b.dataset.widok); });
+window.addEventListener("hashchange", () => pokazWidok(location.hash.slice(1)));
+
+// arkusz z rankingiem na telefonie
+function otworzArkusz() { $("bok").classList.add("otwarty"); $("zaslona").classList.add("otwarta"); setTimeout(() => $("szukaj").focus({ preventScroll: true }), 50); }
+function zamknijArkusz() { $("bok").classList.remove("otwarty"); $("zaslona").classList.remove("otwarta"); }
+$("otworz-ranking").addEventListener("click", otworzArkusz); $("zmien-model").addEventListener("click", otworzArkusz);
+$("zaslona").addEventListener("click", zamknijArkusz);
+document.addEventListener("keydown", e => { if (e.key === "Escape") zamknijArkusz(); });
+const pasekRO = new ResizeObserver(() => document.documentElement.style.setProperty("--pasek-h", $("pasek").offsetHeight + "px"));
+pasekRO.observe($("pasek"));
+
+function przemaluj() {
+  if (!D) return;
+  kolorujSymulacje(); koloruj(RW);
+  przewinDo(SIM.i);
+  if (S.widok === "rynek") daneRynku(false); else znacznikiRynku();
+}
+
+// --- start --------------------------------------------------------------------------
+function start(dane) {
+  D = dane;
+  KUP = D.modele.find(m => m.ramie === "kup i trzymaj");
+  if (!D.okresy[S.okres]) S.okres = "nowe";
+  if (!SORT[S.sort]) S.sort = "s";
+  if (!TEMPA.includes(Number(S.tempo))) S.tempo = 20;
+  S.tempo = Number(S.tempo);
+  const zm = D.meta.zmiana;
+  $("kurs").innerHTML = `<small>XAU/USD</small><b>${fmt(D.meta.cena)}</b><span class="pigulka ${klasa(zm)}" title="względem poprzedniego dnia">${znak(zm)}</span><small>${esc(D.meta.chwila)}</small>`;
+  $("o-dane").textContent = `Notowania XAU/USD z Dukascopy, cena środkowa z ofert kupna i sprzedaży, czas polski. Świece do ${D.meta.koniec_badania} pochodzą z danych badania, późniejsze dociągnięto przy tworzeniu danych strony (${D.meta.utworzono}). Doba handlowa kończy się o 17:00 czasu nowojorskiego. Wyniki modeli pochodzą z zamrożonej oceny z 14.11.2026; wszystkie ${D.modele.length} modeli i ${Object.values(D.transakcje).reduce((s, m) => s + Object.values(m).reduce((a, l) => a + l.length, 0), 0).toLocaleString("pl-PL")} transakcji sprawdzono przy budowie danych z tabelą wyników.`;
+  $("modele-opis").innerHTML = Object.entries(OPISY).map(([k, [r, o]]) => `<div><dt>${esc(k)}<small>${r}${D.modele.filter(m => m.ramie === k).length > 1 ? ", 10 ziaren" : ""}</small></dt><dd>${o}</dd></div>`).join("");
+
+  segment("okres", OKRESY_KROTKO, S.okres, k => { S.okres = k; zmienFiltr(); });
+  segment("rodzaj", RODZAJE, S.rodzaj, k => { S.rodzaj = k; rysujRanking(); zapamietaj(); });
+  segment("tempo", Object.fromEntries(TEMPA.map(t => [t, String(t)])), S.tempo, k => { S.tempo = Number(k); zapamietaj(); });
+  $("sortuj").value = S.sort;
+  $("sortuj").addEventListener("change", e => { S.sort = e.target.value; zmienFiltr(); });
+  $("tylko-spread").checked = S.scen === "bazowy";
+  $("tylko-spread").addEventListener("change", e => { S.scen = e.target.checked ? "bazowy" : "koszty"; zmienFiltr(); });
+  $("szukaj").addEventListener("input", e => { S.szukaj = e.target.value; rysujRanking(); });
+
+  przygotujWykresySymulacji(); przygotujRynek();
+  kolorujSymulacje(); koloruj(RW);
+  $("ladowanie").hidden = true;
+  pokazWidok(location.hash.slice(1));
+  wybierzInterwal(interwal);
+  let zapisany = null;
+  try { zapisany = JSON.parse(localStorage.getItem(PAMIEC) || "{}").model; } catch (e) {}
+  rysujRanking();
+  wybierzModel(zapisany && D.modele.some(m => m.id === zapisany) ? zapisany : ranking()[0].m.id);
+  const wybrany = document.querySelector(".wiersz[aria-current='true']");
+  if (wybrany) wybrany.scrollIntoView({ block: "center" });
+  document.addEventListener("keydown", e => {
+    if (e.key !== " " || S.widok !== "symulacja" || e.target.closest("input, select, button, textarea, tr, a")) return;
+    e.preventDefault(); SIM.gra ? zatrzymaj() : graj();
+  });
+
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", przemaluj);
+  new MutationObserver(przemaluj).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (document.fonts) document.fonts.ready.then(przemaluj);
+}
+
+if (!window.LightweightCharts) {
+  $("postep").textContent = "Nie udało się wczytać biblioteki wykresów (unpkg.com). Sprawdź połączenie i odśwież stronę.";
+} else {
+  wczytaj().then(start).catch(err => {
+    console.error(err);
+    $("postep").textContent = location.protocol === "file:"
+      ? "Przeglądarka nie wczyta dane.json z dysku. Uruchom w folderze aplikacji: python3 -m http.server 8000 i otwórz http://localhost:8000."
+      : "Nie udało się wczytać dane.json (" + err.message + "). Sprawdź, czy plik leży obok index.html.";
+  });
+}
+}
+</script>
+</body>
+</html>

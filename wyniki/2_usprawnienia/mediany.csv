@@ -1,0 +1,13 @@
+wariant,rok,zwrot całkowity [%],Sharpe,maks. obsunięcie [%],liczba transakcji,czas w rynku [%]
+kontrola,2023,-0.6,0.005,-13.19,102.0,90.95
+kontrola,2024,-5.49,-0.414,-13.09,94.0,94.15
+kontrola,2025,2.1,0.239,-12.51,104.0,93.34
+koszty,2023,-9.88,-0.877,-19.67,100.0,86.76
+koszty,2024,-3.27,-0.247,-9.43,92.0,92.14
+koszty,2025,11.34,0.983,-7.79,96.0,93.48
+koszty_ostrozny,2023,4.64,0.437,-17.12,91.0,88.83
+koszty_ostrozny,2024,3.89,0.386,-10.61,97.0,92.52
+koszty_ostrozny,2025,19.76,1.582,-10.73,91.0,91.87
+koszty_ostrozny_nowsze,2023,-18.7,-1.617,-24.35,96.0,89.52
+koszty_ostrozny_nowsze,2024,-19.53,-1.732,-23.62,92.0,93.03
+koszty_ostrozny_nowsze,2025,-36.92,-3.847,-37.11,103.0,93.34

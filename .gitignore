@@ -1,0 +1,20 @@
+# Dane notowań (ok. 0,5 GB) - pobiera się je skryptami src.gold.download i src.gold.pobierz_nowe
+data/
+
+# Wyniki obliczeń, modele i raporty (ok. 340 MB) - powstają przy uruchamianiu badań
+results/
+models/
+
+# Środowisko Pythona i pliki tymczasowe
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+.ipynb_checkpoints/
+*.log
+
+# Pliki systemowe i edytorów
+.DS_Store
+.idea/
+.vscode/

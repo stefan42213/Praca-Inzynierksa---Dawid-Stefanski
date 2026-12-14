@@ -1,0 +1,5 @@
+wariant,dopuszczony,najgorszy_Sharpe
+koszty_ostrozny,True,0.386
+kontrola,True,-0.414
+koszty,True,-0.877
+koszty_ostrozny_nowsze,True,-1.732

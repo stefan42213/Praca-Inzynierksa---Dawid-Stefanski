@@ -1,0 +1,187 @@
+{
+  "utworzono": "2026-11-14T15:36:39.661226+00:00",
+  "ramiona_glowne": [
+    "A-H1",
+    "N",
+    "N+A"
+  ],
+  "ramiona_dodatkowe": [
+    "A-D1",
+    "K-H1",
+    "K-M15",
+    "V3",
+    "trend D1",
+    "N+A kierunek",
+    "N z maską tylko w ocenie",
+    "N+A na sygnałach K-H1",
+    "PPO bez nakarmienia (stare modele)"
+  ],
+  "okresy": {
+    "rozwoj": [
+      "2011-07-01",
+      "2025-01-01"
+    ],
+    "walidacja": [
+      "2025-01-01",
+      "2026-01-01"
+    ],
+    "rekonstrukcja": [
+      "2026-01-01",
+      "2026-09-01"
+    ],
+    "nowe": [
+      "2026-09-01",
+      "2026-11-14"
+    ]
+  },
+  "scenariusze_kosztow": {
+    "bazowy": {},
+    "koszty": {
+      "prowizja": 0.0001,
+      "swap": 0.0001,
+      "poslizg": 0.1
+    }
+  },
+  "miary": [
+    "zwrot całkowity [%]",
+    "Sharpe",
+    "maks. obsunięcie [%]",
+    "liczba transakcji"
+  ],
+  "agregacja": "mediana każdej miary osobno po 10 ziarnach",
+  "przedzialy": "kołowy bootstrap blokowy różnicy dziennych zwrotów, blok 10 dni, 20000 losowań",
+  "kontrola_losowa": "1000 losowych filtrów sygnałów A-H1; prawdopodobieństwo zachowania sygnału kalibrowane bisekcją do średniej liczby transakcji agenta; scenariusz bazowy",
+  "zasada": "okres 'nowe' oceniany jednorazowo; po ocenie żadnych zmian kodu ani parametrów",
+  "kod_sha256": {
+    "badanie_koncepcji.py": "9bbd3fad82032f23d2fe1cc4367d5c8b8ccb7017f96356a33224a245e0e399e5",
+    "koncepcje.py": "87ebd30fc2b02c9908ea2b1fb687d40a71cb0270fa5b7812b215b29c98849d80",
+    "interwaly.py": "4703023d7faf3f5477a77767232ee042802981a42dfb20a51fe1f3dff567279d",
+    "dane_koncepcji.py": "3b41133fe4ce8b8d8f33527567e1c02f5ac699a2edc897d7be3058561a06e8cc",
+    "srodowisko_koncepcji.py": "ade8cede2da7cde9e73472d132010afc81f9ef771eecd8e92597e4a2ce518cd7",
+    "srodowisko.py": "1c83b576ae07b2fce9954764c3d55d9a3c11cc2a5b80d51f86c43e6adff10458",
+    "silnik.py": "7fd7f2cfd5c65a9682f77ad92b11ecff9a5345e962203052cb08627cd4324ac8",
+    "symulacja.py": "83f361e5ddb5cabc79bde94d45802734ec7c2957184e119bd10224bd575faaf3",
+    "data.py": "da1c30e77cde12d3002bc8e4720bd329c390c08ec877988a2e097c6aaee37e53",
+    "indicators.py": "6d8bf87de80f135de87b413ba626f7ab33d0772954925f30ad6e6b29c6bc823d",
+    "system.py": "251f42da9c83622a8972df25a29e4b909c1bfad216403fd8213e023112174541",
+    "metryki.py": "1eb6f7b445d8de6aa5d68f3bd5ad4228609dab66cf43db2532b876f7fbd19fbd",
+    "trening.py": "6266ee56eb4902ba3bb694657fdfcac585d2f78c278192bb327f8da201bce4e4",
+    "artefakty.py": "073157beae4c99dc34bb7a70460a37a48d23d6d01b40c4f9327dd16a80c32e4e",
+    "testy_srodowiska.py": "85079ded28f3ac961f312cc3347cc829d0bc7b32057548983bbf4d8125449d0f",
+    "config.py": "2b87fc28c98ef14e450b81b09bd7dde684ec571988af115891b8257f6887c65c",
+    "pobierz_nowe.py": "b8fadf66cf81457507dc8129c532f69b456717f8e03ec22d2fca01afed4fbb57",
+    "badania.py": "b2facf19b0b2b34b3bb5891a6028e9de6c0df556c2cb828531051a05c7534336",
+    "download.py": "bfa925afdbcacb00a26930a698c74d686c5307930099138600501bd1ff7fe94a"
+  },
+  "dane_sha256": {
+    "xauusd_d1.parquet": "0dbda2907f52dc2c59404eb75b2fada792133b75769a52825b8f1e7a3c904371",
+    "xauusd_h1.parquet": "3306f629fec55d15b60d5cd332cc5da32d9e06856fd59bd2b75efc56b1ede922",
+    "xauusd_h4.parquet": "0fd6c6391e7bffa7b404f6a7c503fec97a7f573ac77b0b537abf50e9477f1203",
+    "xauusd_m15.parquet": "901324ec9795d37d0fcc1acfb0ead559776e3451c151d7f058512d79a4ac422e",
+    "xauusd_m5.parquet": "a7cf02746d43d7f50149859e0919017a901b497c64e38dfc261307b6a6183bbe"
+  },
+  "surowe_nowe_sha256": {
+    "xauusd_m5_ask_2026-09.parquet": "f20a640095428a5a50ea0984e28c3af4b96302f11e7f2f5024f23a01e78d6b3b",
+    "xauusd_m5_ask_2026-10.parquet": "1a5b03ad289e97cb10003e17544aefd7b2760b46414c55a7ccbace3af5017f13",
+    "xauusd_m5_ask_2026-11.parquet": "5ca0a00ecd0186a2d745a40a2e926364b896beca85094f1c8f4fc8c510c38f48",
+    "xauusd_m5_bid_2026-09.parquet": "a5fc5ecc38efde211c031546ae3277c48f59948e510e7d9e278e93a4f190f50d",
+    "xauusd_m5_bid_2026-10.parquet": "23e020858d84d204cb9451d5c4c361350c7216c7faae932529dc9ba4d266bf61",
+    "xauusd_m5_bid_2026-11.parquet": "8b30dc8a6e4c129489f7ff9cd6d38cb8996fc4e47ef9eaae62e9712f77ee0f89"
+  },
+  "modele_sha256": {
+    "N_0": "35baf773f01ea90ba6feb1c9fd1a495e45a3e10e540388524bc111c0fca8ffc0",
+    "N_1": "c39e6edaa616f23f5df7094e2eaa8fa6710999a816a5ffe648404370503b6108",
+    "N_2": "f3ce6acabcf4f356fd89bea4254814ad52cdc74611db9d20e208d439c1c7262f",
+    "N_3": "9e16587f8f05ce0f762f2ad60a4824202cba7c4498ab712cab6fde91485b75f2",
+    "N_4": "59e61d06f5ea975dabcc107a20d3aa8bf26a2c52e62605bf140c4f82c4e53a73",
+    "N_5": "5f969bca752c6b56b6f8bcc59e1a3341f393e2ca56585394671ab6247bd49d39",
+    "N_6": "a81f9621072cf5cf1b0b49e963973511bc06fc8077506a39b7c322a323dfe55e",
+    "N_7": "be116ffa99bcda7a8eae8b3747432d25a6f50df27f70b596b2d3127fdf0491c3",
+    "N_8": "7e4d874bee0549c1612a2f9b3b5acdce1baa7b59ac7f91110298f214ad9b11c6",
+    "N_9": "e9bb48c8784b7fdb9af3d93f64ba8a9176c2b49cdac506baab6d9a3a9015f400",
+    "NplusA_0": "a63e5675dfc0881bb91a81a11d31994309ae2d50131168068d751ee4b8676781",
+    "NplusA_1": "b3eebd3354ea9154e8e45ef66a221aa464e565572caf3d5a58849fdc30a855a2",
+    "NplusA_2": "c577ad341917307347cd2155024575a923dc5692cc9b881c2520b2796e542940",
+    "NplusA_3": "45488b21a0efb3d0892b1e9ba5514305b45c4a56d6f533ce8ec5406752a3cb1d",
+    "NplusA_4": "077ce075cbc70410f7b095b3955d46f522e8a931e72ec3800e5328e1edc257c7",
+    "NplusA_5": "c88b803122c5ef9f4ac7a48ca2ae7efaaff3eb03caa147722b0299204f489141",
+    "NplusA_6": "55338b7ccabfaaa669e9a91892e45fce3baaea0aac5cfc7de276d9ac767e2c69",
+    "NplusA_7": "0784ea1e666a9bf15d9fdd42104f6d23d8e6498de2ebd0d16103fb8f4a36d80f",
+    "NplusA_8": "47b138d898f298c59b2a65cc0fc0027675776d1959fe61199f81f13d855a6f57",
+    "NplusA_9": "0ba1562c125d415ee8f2f950617eec8843fff187a7153f0e413c75b2eb17a263",
+    "NplusA_kierunek_0": "36efd23cbabf4e59a6777ae3f341e34b3137b1b4d80b666aac7c7711b7bb1361",
+    "NplusA_kierunek_1": "e404ee8ac6471a48d80733b78fe64c167e6eb9bee60d6be43e305ca4c0c3be23",
+    "NplusA_kierunek_2": "391e18942657caf1bad2092b9e27785aea95539c421a994e762c2e62272a4ded",
+    "NplusA_kierunek_3": "b819178871adb8b23ae7760c7d9fef1d2bd20ef9a5360d3a33c16a7388ad2e3d",
+    "NplusA_kierunek_4": "267c3c9ccc157372088fb742bafffaaede01aa8be0fc21569c9a3e080d79babe",
+    "NplusA_kierunek_5": "db1537eccd37f3774319f5cd47e3218ec979f72324d7d66127eabb389c279190",
+    "NplusA_kierunek_6": "d7f6605409456390e9060574e862197ab0466f502a658bd5bdccb74a8a0e55c8",
+    "NplusA_kierunek_7": "2309b6da17c7a8c73408ab19610636e18398048a41e206c70034db3406f535c7",
+    "NplusA_kierunek_8": "44834306da597256e16a9c0b5e280450a93085e27de7118b108982ef7d5866f1",
+    "NplusA_kierunek_9": "8536ba5f4703a3cb59943bd5b8c440e68cc46cc489452004fcc75c5df55ccb61"
+  },
+  "stare_modele_sha256": {
+    "finalny_prosta_0": "6de6252788042c7ca4cfb22f028e6352634dc9479e6490f13ebb0f5fabbdf012",
+    "finalny_prosta_1": "a5c96cba4a381e305612e2d6ae2af022fdbc6940bd9dc52450497d0bce4c626c",
+    "finalny_prosta_2": "7859623eb44b38c1f8cefe1cf7ad0283f5feca87914f0c9be0d0c97f0242efed",
+    "finalny_prosta_3": "d3bd2b6484a3ee9f8f21b70eb3a5451125e05387753034bf856037b26c2db32e",
+    "finalny_prosta_4": "4f7902e312ed29e320c1fc3c76a3ebab1f0517c6afa9261d0bdfde1cfb1e4d72",
+    "finalny_prosta_5": "98b096dd24723e95dbd21fff5c688e479f71f63dfae28805a25ddbe624af1634",
+    "finalny_prosta_6": "6aa92468e1e2f5d8d41a5e73a2443d9236f4e77a998bbd3f8ca439102b7fdb8c",
+    "finalny_prosta_7": "6c97a360af1249f8d536caaba7d4bd0c8969e2f37cc74c34e82fbe3f9ecf5c2f",
+    "finalny_prosta_8": "ea64c412e1a423daf00a730cff8d1fb035ab1eb4136a36698b41f28cf6dba5a8",
+    "finalny_prosta_9": "26de1cfba2c4eab4dc7d057d517f650a901cf4aa92cc49cce32c0bfc7f1d0ad0"
+  },
+  "srodowisko": {
+    "wersja": "v2",
+    "python": "3.12.14",
+    "platforma": "macOS-26.6.2-arm64-arm-64bit",
+    "biblioteki": {
+      "numpy": "2.5.2",
+      "pandas": "3.0.5",
+      "gymnasium": "1.3.0",
+      "stable-baselines3": "2.9.0",
+      "torch": "2.14.0"
+    },
+    "kod_sha256": {
+      "src/gold/__init__.py": "40936bfa0a46cc0a1e69c5a89ae1ae40255b2f6b5d22356a28ebdfbdf4ee09bc",
+      "src/gold/artefakty.py": "073157beae4c99dc34bb7a70460a37a48d23d6d01b40c4f9327dd16a80c32e4e",
+      "src/gold/audyt_promotora.py": "4c2d5d559afde1239853b3df1f2f334b7cb16a4ff42c39a9f2eac55f918c968d",
+      "src/gold/badania.py": "b2facf19b0b2b34b3bb5891a6028e9de6c0df556c2cb828531051a05c7534336",
+      "src/gold/badanie_koncepcji.py": "9bbd3fad82032f23d2fe1cc4367d5c8b8ccb7017f96356a33224a245e0e399e5",
+      "src/gold/badanie_systemu.py": "c46ebd2211ec5caff1d3fb14589f775c80348660737b82493dc26582f79c8f11",
+      "src/gold/config.py": "2b87fc28c98ef14e450b81b09bd7dde684ec571988af115891b8257f6887c65c",
+      "src/gold/dane_koncepcji.py": "3b41133fe4ce8b8d8f33527567e1c02f5ac699a2edc897d7be3058561a06e8cc",
+      "src/gold/data.py": "da1c30e77cde12d3002bc8e4720bd329c390c08ec877988a2e097c6aaee37e53",
+      "src/gold/dlugosc_treningu.py": "f4ca7b7c4409fb3bcef10717c92f21c6770399315a21d84ae8be61e27b75f109",
+      "src/gold/download.py": "bfa925afdbcacb00a26930a698c74d686c5307930099138600501bd1ff7fe94a",
+      "src/gold/indicators.py": "6d8bf87de80f135de87b413ba626f7ab33d0772954925f30ad6e6b29c6bc823d",
+      "src/gold/interwaly.py": "4703023d7faf3f5477a77767232ee042802981a42dfb20a51fe1f3dff567279d",
+      "src/gold/koncepcje.py": "87ebd30fc2b02c9908ea2b1fb687d40a71cb0270fa5b7812b215b29c98849d80",
+      "src/gold/metryki.py": "1eb6f7b445d8de6aa5d68f3bd5ad4228609dab66cf43db2532b876f7fbd19fbd",
+      "src/gold/pakiet_danych.py": "687c87c200f459d905bd53cab378bc06221c079e238ee28189feaf01673f45fa",
+      "src/gold/pobierz_nowe.py": "b8fadf66cf81457507dc8129c532f69b456717f8e03ec22d2fca01afed4fbb57",
+      "src/gold/porownanie.py": "eca0ef8e279f6c6a899d64702acd53b0249013730a1c10faa920633da12e009e",
+      "src/gold/porownanie_nagrod.py": "d6b8fbc75310125580e31896761c23e82244969e318ed6d69540590c7471efe4",
+      "src/gold/potwierdz_ulepszenia.py": "5aef8dce60471ddf4c70947f9239b654f72ba6710b481393d380a826767c2bb3",
+      "src/gold/przygotuj_dane.py": "17a43271f36ea6caa632fa17cbe0a17b0ebb11c0b8a7de017fa84975d2e9d4d6",
+      "src/gold/raport_koncowy.py": "1cd16d6ab9dee7a6115a8d2b13266a5c3986f0518456c89bd8cf848d656280cf",
+      "src/gold/silnik.py": "7fd7f2cfd5c65a9682f77ad92b11ecff9a5345e962203052cb08627cd4324ac8",
+      "src/gold/srodowisko.py": "1c83b576ae07b2fce9954764c3d55d9a3c11cc2a5b80d51f86c43e6adff10458",
+      "src/gold/srodowisko_koncepcji.py": "ade8cede2da7cde9e73472d132010afc81f9ef771eecd8e92597e4a2ce518cd7",
+      "src/gold/srodowisko_wielo.py": "3ec727e563d35a61b44af4338d3cd346e37fd5b7b67fda6e7d4d637bc80cf654",
+      "src/gold/strona_wykresow.py": "7c4060beb76d349af084994cbe1c53576432e3683a7f68ca2094afc31341e53e",
+      "src/gold/symulacja.py": "83f361e5ddb5cabc79bde94d45802734ec7c2957184e119bd10224bd575faaf3",
+      "src/gold/system.py": "251f42da9c83622a8972df25a29e4b909c1bfad216403fd8213e023112174541",
+      "src/gold/testy_srodowiska.py": "85079ded28f3ac961f312cc3347cc829d0bc7b32057548983bbf4d8125449d0f",
+      "src/gold/trening.py": "6266ee56eb4902ba3bb694657fdfcac585d2f78c278192bb327f8da201bce4e4",
+      "src/gold/trening_finalny.py": "5f71a03d3a7267cdf859b5fdfb7545a31ca2fda86adccf4e9cae7e24dbde0a04",
+      "src/gold/trening_wielo.py": "b5f16b2156aedd6202df440c848fb85de77617024731ce0ba2419dde9e7c209c",
+      "src/gold/ulepszenia.py": "66918f284a027ae2f53b55168474bc06aa83908b75d6c074b20ff349da47da4a",
+      "src/gold/walidacja_kroczaca.py": "59bd81ce066b402a63387d9928e70b9d5836637826ae9f833bb6b750b8045ffb",
+      "src/gold/wykres_dukascopy.py": "0688f21f7b0f60825b443e2a43c79a727d205a7bac8d35c41b5ca4c9e707f2c2",
+      "src/gold/wykresy_koncepcji.py": "a7c301aa93555dcdd185894a68ae30cc13453380f41f1959a1e5dc34b557e115",
+      "src/gold/zbiory.py": "69dc59a6d5b1816068c13cd59aae8684bdf8fd83f3ac8828f8e7cae6f323ff7d"
+    }
+  }
+}
